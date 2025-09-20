@@ -17,7 +17,7 @@ import { Hammer } from "lucide-react";
 const formSchema = z.object({
   text: z.string().min(10, "Question must be at least 10 characters"),
   category: z.string().min(1, "Please select a category"),
-  userStance: z.enum(["yes", "no"]).optional(),
+  userStance: z.union([z.enum(["yes", "no"]), z.literal(""), z.undefined()]).optional(),
 });
 
 const categories = [
@@ -82,8 +82,14 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
+    console.log("Form submission data:", data);
+    console.log("Form errors:", form.formState.errors);
     setIsSubmitting(true);
     mutation.mutate(data);
+  };
+
+  const onError = (errors: any) => {
+    console.log("Form validation errors:", errors);
   };
 
   const handleExampleClick = (example: { text: string; category: string }) => {
@@ -104,7 +110,7 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit, onError)} className="space-y-4">
             <FormField
               control={form.control}
               name="text"
