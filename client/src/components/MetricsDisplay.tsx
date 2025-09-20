@@ -1,4 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Progress } from "@/components/ui/progress";
 
 interface MetricsDisplayProps {
   metrics: {
@@ -19,10 +20,10 @@ const metricDescriptions = {
 };
 
 export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
-  const getProgressCircleClass = (value: number) => {
-    if (value >= 80) return 'metric-high';
-    if (value >= 60) return 'metric-medium';
-    return 'metric-low';
+  const getProgressColor = (value: number) => {
+    if (value >= 80) return 'bg-green-500';
+    if (value >= 60) return 'bg-yellow-500';
+    return 'bg-red-500';
   };
 
   const formatPercent = (value?: number) => {
@@ -30,16 +31,18 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-4" data-testid="metrics-display">
+    <div className="space-y-3 mb-4" data-testid="metrics-display">
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="text-center group cursor-pointer" data-testid="metric-consensus">
-            <div 
-              className={`progress-circle ${getProgressCircleClass(formatPercent(metrics.consensusPercent))} mx-auto mb-2`}
-              data-percent={formatPercent(metrics.consensusPercent)}
+          <div className="group cursor-pointer" data-testid="metric-consensus">
+            <div className="flex justify-between items-center mb-1">
+              <div className="text-sm font-medium text-foreground">Consensus</div>
+              <div className="text-sm text-muted-foreground">{formatPercent(metrics.consensusPercent)}%</div>
+            </div>
+            <Progress 
+              value={formatPercent(metrics.consensusPercent)} 
+              className="h-2"
             />
-            <div className="text-xs font-medium text-foreground">Consensus</div>
-            <div className="text-xs text-muted-foreground">{formatPercent(metrics.consensusPercent)}%</div>
           </div>
         </TooltipTrigger>
         <TooltipContent>
@@ -49,13 +52,15 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="text-center group cursor-pointer" data-testid="metric-confidence">
-            <div 
-              className={`progress-circle ${getProgressCircleClass(formatPercent(metrics.confidencePercent))} mx-auto mb-2`}
-              data-percent={formatPercent(metrics.confidencePercent)}
+          <div className="group cursor-pointer" data-testid="metric-confidence">
+            <div className="flex justify-between items-center mb-1">
+              <div className="text-sm font-medium text-foreground">Confidence</div>
+              <div className="text-sm text-muted-foreground">{formatPercent(metrics.confidencePercent)}%</div>
+            </div>
+            <Progress 
+              value={formatPercent(metrics.confidencePercent)} 
+              className="h-2"
             />
-            <div className="text-xs font-medium text-foreground">Confidence</div>
-            <div className="text-xs text-muted-foreground">{formatPercent(metrics.confidencePercent)}%</div>
           </div>
         </TooltipTrigger>
         <TooltipContent>
@@ -65,13 +70,15 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="text-center group cursor-pointer" data-testid="metric-bias-awareness">
-            <div 
-              className={`progress-circle ${getProgressCircleClass(formatPercent(metrics.biasAwarenessPercent))} mx-auto mb-2`}
-              data-percent={formatPercent(metrics.biasAwarenessPercent)}
+          <div className="group cursor-pointer" data-testid="metric-bias-awareness">
+            <div className="flex justify-between items-center mb-1">
+              <div className="text-sm font-medium text-foreground">Bias Aware</div>
+              <div className="text-sm text-muted-foreground">{formatPercent(metrics.biasAwarenessPercent)}%</div>
+            </div>
+            <Progress 
+              value={formatPercent(metrics.biasAwarenessPercent)} 
+              className="h-2"
             />
-            <div className="text-xs font-medium text-foreground">Bias Aware</div>
-            <div className="text-xs text-muted-foreground">{formatPercent(metrics.biasAwarenessPercent)}%</div>
           </div>
         </TooltipTrigger>
         <TooltipContent>
@@ -81,13 +88,15 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="text-center group cursor-pointer" data-testid="metric-reliability">
-            <div 
-              className={`progress-circle ${getProgressCircleClass(formatPercent(metrics.reliabilityPercent))} mx-auto mb-2`}
-              data-percent={formatPercent(metrics.reliabilityPercent)}
+          <div className="group cursor-pointer" data-testid="metric-reliability">
+            <div className="flex justify-between items-center mb-1">
+              <div className="text-sm font-medium text-foreground">Reliability</div>
+              <div className="text-sm text-muted-foreground">{formatPercent(metrics.reliabilityPercent)}%</div>
+            </div>
+            <Progress 
+              value={formatPercent(metrics.reliabilityPercent)} 
+              className="h-2"
             />
-            <div className="text-xs font-medium text-foreground">Reliability</div>
-            <div className="text-xs text-muted-foreground">{formatPercent(metrics.reliabilityPercent)}%</div>
           </div>
         </TooltipTrigger>
         <TooltipContent>
@@ -97,13 +106,15 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="text-center group cursor-pointer" data-testid="metric-clarity">
-            <div 
-              className={`progress-circle ${getProgressCircleClass(formatPercent(metrics.clarityPercent))} mx-auto mb-2`}
-              data-percent={formatPercent(metrics.clarityPercent)}
+          <div className="group cursor-pointer" data-testid="metric-clarity">
+            <div className="flex justify-between items-center mb-1">
+              <div className="text-sm font-medium text-foreground">Clarity</div>
+              <div className="text-sm text-muted-foreground">{formatPercent(metrics.clarityPercent)}%</div>
+            </div>
+            <Progress 
+              value={formatPercent(metrics.clarityPercent)} 
+              className="h-2"
             />
-            <div className="text-xs font-medium text-foreground">Clarity</div>
-            <div className="text-xs text-muted-foreground">{formatPercent(metrics.clarityPercent)}%</div>
           </div>
         </TooltipTrigger>
         <TooltipContent>

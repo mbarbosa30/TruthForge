@@ -8,14 +8,14 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Search, BarChart3, User, LogOut } from "lucide-react";
+import { Link } from "wouter";
 
 interface HeaderProps {
-  onOpenBenchmarks?: () => void;
   onToggleAuth?: () => void;
   onOpenSearch?: () => void;
 }
 
-export default function Header({ onOpenBenchmarks, onToggleAuth, onOpenSearch }: HeaderProps) {
+export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
   const { user, isAuthenticated } = useAuth();
 
   const handleLogout = () => {
@@ -69,14 +69,15 @@ export default function Header({ onOpenBenchmarks, onToggleAuth, onOpenSearch }:
             </Button>
           )}
           
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={onOpenBenchmarks}
-            data-testid="button-benchmarks"
-          >
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </Button>
+          <Link href="/benchmarks" data-testid="link-benchmarks">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              data-testid="button-benchmarks"
+            >
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </Link>
           
           {isAuthenticated ? (
             <DropdownMenu>

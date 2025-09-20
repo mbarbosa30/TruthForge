@@ -157,11 +157,6 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                 <Badge className={`${getCategoryColor(question.category)} text-xs font-medium`}>
                   {question.category}
                 </Badge>
-                {question.userStance && (
-                  <span data-testid={`text-stance-${question.id}`}>
-                    Your stance: {question.userStance === 'yes' ? 'Yes' : 'No'}
-                  </span>
-                )}
                 <span data-testid={`text-time-${question.id}`}>
                   {formatDistanceToNow(new Date(question.createdAt), { addSuffix: true })}
                 </span>
@@ -219,9 +214,6 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
               <Badge className={`${getCategoryColor(data.question.category)} text-xs font-medium`}>
                 {data.question.category}
               </Badge>
-              {data.question.userStance && (
-                <span>Your stance: {data.question.userStance === 'yes' ? 'Yes' : 'No'}</span>
-              )}
               <span>{formatDistanceToNow(new Date(data.question.createdAt), { addSuffix: true })}</span>
             </div>
           </div>

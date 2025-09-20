@@ -1,13 +1,10 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import QuestionSubmission from "@/components/QuestionSubmission";
 import ResultCard from "@/components/ResultCard";
 import HistoricalFeed from "@/components/HistoricalFeed";
-import BenchmarkModal from "@/components/BenchmarkModal";
 
 export default function Home() {
-  const [showBenchmarkModal, setShowBenchmarkModal] = useState(false);
 
   const { data: questions = [], isLoading } = useQuery({
     queryKey: ['/api/questions'],
@@ -22,7 +19,6 @@ export default function Home() {
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="home-page">
       <Header 
-        onOpenBenchmarks={() => setShowBenchmarkModal(true)}
         data-testid="header-component"
       />
 
@@ -51,11 +47,6 @@ export default function Home() {
         />
       </main>
 
-      <BenchmarkModal 
-        open={showBenchmarkModal}
-        onClose={() => setShowBenchmarkModal(false)}
-        data-testid="benchmark-modal"
-      />
     </div>
   );
 }

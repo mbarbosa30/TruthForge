@@ -118,6 +118,14 @@ export default function HistoricalFeed({
     return matchesSearch && matchesCategory;
   });
 
+  // Sort questions by creation date for recent questions section
+  const sortedQuestions = [...filteredQuestions].sort((a, b) => 
+    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+
+  // Get recent questions (latest 4)
+  const recentQuestions = sortedQuestions.slice(0, 4);
+
   // Group questions by category
   const questionGroups = groupQuestionsByCategory(filteredQuestions);
 
@@ -229,8 +237,67 @@ export default function HistoricalFeed({
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
       </div>
 
-      {/* Question Groups */}
+      {/* Recent Questions Section */}
+      {!searchQuery && filterCategory === "all" && recentQuestions.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-foreground">Latest Questions</h3>
+          <div className="space-y-3">
+            {recentQuestions.map((question) => (
+              <Card 
+                key={question.id} 
+                className="hover:bg-muted/20 transition-colors cursor-pointer"
+                onClick={() => handleQuestionClick(question)}
+                data-testid={`recent-question-${question.id}`}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h4 className="font-medium text-foreground mb-1">
+                        {question.text}
+                      </h4>
+                      <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-2">
+                        <Badge className={`${getCategoryColor(question.category)} text-xs font-medium`}>
+                          {question.category}
+                        </Badge>
+                        <span data-testid={`recent-question-time-${question.id}`}>
+                          {formatDistanceToNow(new Date(question.createdAt), { addSuffix: true })}
+                        </span>
+                      </div>
+                      <div className="flex items-center space-x-4 text-xs">
+                        <span className="text-green-600 font-medium">
+                          Relevance: {getRelevanceScore(question)}%
+                        </span>
+                        {isGuest ? (
+                          <span className="text-blue-600 font-medium">
+                            Community: ??% - Log in to vote
+                          </span>
+                        ) : (
+                          <span className="text-blue-600 font-medium">
+                            Community: {getCommunityAnswerPercent(question)}% Yes
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-lg font-bold ${
+                        getConsensusScore(question) >= 80 ? 'text-green-600' : 
+                        getConsensusScore(question) >= 60 ? 'text-yellow-600' : 'text-red-600'
+                      }`}>
+                        {isGuest ? '??%' : `${getConsensusScore(question)}%`}
+                      </div>
+                      <div className="text-xs text-muted-foreground">Consensus</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Question Groups by Category */}
       <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-foreground">Browse by Category</h3>
         {questionGroups.length === 0 ? (
           <Card>
             <CardContent className="p-8 text-center">
