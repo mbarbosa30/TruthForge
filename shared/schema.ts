@@ -45,6 +45,7 @@ export const questions = pgTable("questions", {
   userId: varchar("user_id"),
   userStance: varchar("user_stance"), // 'yes' or 'no'
   isProcessed: boolean("is_processed").default(false),
+  embedding: text("embedding"), // JSON-serialized vector for similarity clustering
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

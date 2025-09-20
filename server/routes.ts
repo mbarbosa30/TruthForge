@@ -249,6 +249,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Similar questions endpoint
+  app.get('/api/questions/:id/similar', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const threshold = parseFloat(req.query.threshold as string) || 0.5;
+      const limit = parseInt(req.query.limit as string) || 10;
+
+      const similarQuestions = await storage.findSimilarQuestions(id, threshold, limit);
+      res.json(similarQuestions);
+    } catch (error) {
+      console.error("Error fetching similar questions:", error);
+      res.status(500).json({ message: "Failed to fetch similar questions" });
+    }
+  });
+
+  // Generate and update question clusters
+  app.post('/api/clusters/regenerate', isAuthenticated, async (req, res) => {
+    try {
+      await storage.updateQuestionClusters();
+      res.json({ message: "Clusters regenerated successfully" });
+    } catch (error) {
+      console.error("Error regenerating clusters:", error);
+      res.status(500).json({ message: "Failed to regenerate clusters" });
+    }
+  });
+
   // Example questions for demo
   app.get('/api/example-questions', async (req, res) => {
     const examples = [
@@ -295,6 +321,9 @@ async function processQuestionWithLLMs(questionId: string, questionText: string)
       questionId,
       ...metrics,
     });
+
+    // Generate and store question embedding for similarity clustering
+    await storage.generateAndStoreQuestionEmbedding(questionId, questionText);
 
     // Mark question as processed
     await storage.updateQuestionProcessed(questionId, true);

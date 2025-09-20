@@ -27,6 +27,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, count, avg, sql, and, or, like, inArray } from "drizzle-orm";
+import { embeddingService } from "./services/embeddingService";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -590,6 +591,214 @@ export class DatabaseStorage implements IStorage {
     });
 
     return result;
+  }
+
+  async generateAndStoreQuestionEmbedding(questionId: string, questionText: string): Promise<void> {
+    try {
+      const embedding = await embeddingService.generateQuestionEmbedding(questionText);
+      const serializedEmbedding = embeddingService.serializeEmbedding(embedding);
+      
+      await db
+        .update(questions)
+        .set({ embedding: serializedEmbedding })
+        .where(eq(questions.id, questionId));
+    } catch (error) {
+      console.error(`Failed to generate embedding for question ${questionId}:`, error);
+    }
+  }
+
+  async getQuestionsWithEmbeddings(): Promise<Array<{
+    id: string;
+    text: string;
+    category: string;
+    embedding: number[];
+    createdAt: Date;
+  }>> {
+    const results = await db
+      .select({
+        id: questions.id,
+        text: questions.text,
+        category: questions.category,
+        embedding: questions.embedding,
+        createdAt: questions.createdAt,
+      })
+      .from(questions)
+      .where(sql`${questions.embedding} IS NOT NULL`);
+
+    return results.map(result => ({
+      ...result,
+      embedding: result.embedding ? embeddingService.deserializeEmbedding(result.embedding) : [],
+      createdAt: result.createdAt!,
+    }));
+  }
+
+  async findSimilarQuestions(
+    questionId: string, 
+    threshold: number = 0.5, 
+    limit: number = 10
+  ): Promise<Array<{ id: string; text: string; similarity: number; category: string }>> {
+    // Get the target question's embedding
+    const targetQuestion = await db
+      .select({
+        id: questions.id,
+        text: questions.text,
+        embedding: questions.embedding,
+      })
+      .from(questions)
+      .where(eq(questions.id, questionId))
+      .limit(1);
+
+    if (targetQuestion.length === 0 || !targetQuestion[0].embedding) {
+      return [];
+    }
+
+    const targetEmbedding = embeddingService.deserializeEmbedding(targetQuestion[0].embedding);
+
+    // Get all other questions with embeddings
+    const candidateQuestions = await db
+      .select({
+        id: questions.id,
+        text: questions.text,
+        category: questions.category,
+        embedding: questions.embedding,
+      })
+      .from(questions)
+      .where(
+        and(
+          sql`${questions.embedding} IS NOT NULL`,
+          sql`${questions.id} != ${questionId}`
+        )
+      );
+
+    const candidatesWithEmbeddings = candidateQuestions
+      .filter(q => q.embedding)
+      .map(q => ({
+        id: q.id,
+        text: q.text,
+        category: q.category,
+        embedding: embeddingService.deserializeEmbedding(q.embedding!),
+      }));
+
+    const similarQuestions = await embeddingService.findSimilarQuestions(
+      targetEmbedding,
+      candidatesWithEmbeddings,
+      threshold,
+      limit
+    );
+
+    console.log(`Found ${similarQuestions.length} similar questions for ${questionId} with threshold ${threshold}`);
+    if (similarQuestions.length > 0) {
+      console.log('Similar questions:', similarQuestions.map(q => ({ id: q.id, similarity: q.similarity })));
+    }
+
+    return similarQuestions;
+  }
+
+  async generateQuestionClusters(numberOfClusters: number = 5): Promise<Array<{
+    id: string;
+    name: string;
+    description: string;
+    questions: Array<{ id: string; text: string; similarity: number }>;
+    avgSimilarity: number;
+  }>> {
+    const questionsWithEmbeddings = await this.getQuestionsWithEmbeddings();
+    
+    if (questionsWithEmbeddings.length === 0) {
+      return [];
+    }
+
+    // Adjust number of clusters for small datasets
+    const adjustedClusters = Math.min(numberOfClusters, Math.ceil(questionsWithEmbeddings.length / 2));
+    console.log(`Clustering ${questionsWithEmbeddings.length} questions into ${adjustedClusters} clusters`);
+
+    const clusters = await embeddingService.clusterQuestions(
+      questionsWithEmbeddings,
+      adjustedClusters
+    );
+
+    return clusters.map((cluster, index) => ({
+      id: `cluster-${index + 1}`,
+      name: cluster.theme,
+      description: `Questions related to ${cluster.theme.toLowerCase()}`,
+      questions: cluster.questions,
+      avgSimilarity: cluster.avgSimilarity,
+    }));
+  }
+
+  async updateQuestionClusters(): Promise<void> {
+    try {
+      // Generate new clusters
+      const clusters = await this.generateQuestionClusters(8);
+      
+      // Clear existing cluster data
+      await db.delete(questionClusterMembers);
+      await db.delete(questionClusters);
+
+      // Insert new clusters
+      for (const cluster of clusters) {
+        const clusterId = await db
+          .insert(questionClusters)
+          .values({
+            name: cluster.name,
+            description: cluster.description,
+            icon: this.getCategoryIcon(cluster.name),
+            color: this.getCategoryColor(cluster.name),
+          })
+          .returning({ id: questionClusters.id })
+          .then(results => results[0].id);
+
+        // Insert cluster members
+        for (const question of cluster.questions) {
+          await db.insert(questionClusterMembers).values({
+            questionId: question.id,
+            clusterId: clusterId,
+            similarity: sql`${question.similarity}`,
+          });
+        }
+      }
+
+      console.log(`Updated question clusters: ${clusters.length} clusters created`);
+    } catch (error) {
+      console.error("Failed to update question clusters:", error);
+    }
+  }
+
+  private getCategoryIcon(category: string): string {
+    const icons: Record<string, string> = {
+      science: "🧪",
+      technology: "💻",
+      politics: "🏛️",
+      environment: "🌍",
+      health: "🏥",
+      economy: "💰",
+      ethics: "⚖️",
+      philosophy: "🤔",
+      culture: "🎭",
+      history: "📚",
+      social: "👥",
+      law: "⚖️",
+      other: "❓",
+    };
+    return icons[category.toLowerCase()] || icons.other;
+  }
+
+  private getCategoryColor(category: string): string {
+    const colors: Record<string, string> = {
+      science: "#3B82F6",
+      technology: "#10B981", 
+      politics: "#EF4444",
+      environment: "#22C55E",
+      health: "#F59E0B",
+      economy: "#8B5CF6",
+      ethics: "#6366F1",
+      philosophy: "#EC4899",
+      culture: "#F97316",
+      history: "#84CC16",
+      social: "#06B6D4",
+      law: "#64748B",
+      other: "#6B7280",
+    };
+    return colors[category.toLowerCase()] || colors.other;
   }
 }
 
