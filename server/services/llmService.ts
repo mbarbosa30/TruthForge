@@ -35,8 +35,8 @@ const grok = new OpenAI({
 
 // Perplexity Configuration
 async function perplexityRequest(prompt: string): Promise<any> {
-  // Try online model first, fallback to chat model if it fails
-  const models = ["llama-3.1-sonar-small-128k-online", "llama-3.1-sonar-small-128k-chat"];
+  // Try current Perplexity models (2025 updated models)
+  const models = ["sonar", "sonar-pro"];
   
   for (const model of models) {
     try {
@@ -143,7 +143,7 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
-      max_tokens: 250,
+      max_completion_tokens: 250,
     });
 
     const content = response.choices[0].message.content || "";
@@ -186,9 +186,7 @@ export class LLMService {
     const startTime = Date.now();
     
     const model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent([{
-      text: `${SYSTEM_PROMPT}\n\n${questionText}`
-    }]);
+    const result = await model.generateContent(`${SYSTEM_PROMPT}\n\n${questionText}`);
 
     const content = result.response.text() || "";
     const sanitized = this.sanitizeText(content);
