@@ -1,0 +1,124 @@
+Build a simple, engaging mobile web app called “TruthForge Lite” – a truth-seeking tool where users submit Yes/No questions, get a quick AI debate from 5 LLMs (ChatGPT, Grok, Gemini, Perplexity, Claude), and see a set of global percentage-based metrics for each question. Use a clean, intuitive design that’s fully mobile-responsive, with easy scrolling and tappable elements. Keep it fun and straightforward: one main page for submissions and history, plus a linked benchmark page. Integrate Replit’s built-in auth for user signup/login (email/password via Replit’s auth system), storing user data, votes, comments, and question data in a simple database to enable community engagement. Guests can submit questions and view basic history teasers; login is required to view full answers (debate/metrics), participate (votes/comments), and access benchmarks—prompt with a friendly modal (“Unlock the truth? Sign up free!”).
+Core Screens & Flow:
+Main Page (Single-Page Layout, Scrolls Top to Bottom):
+
+
+Header: Simple top bar with “TruthForge” logo, user profile icon (Replit auth login/signup modal on tap; shows username if logged in), search/filter bar, and a link to “Benchmarks” page (login-gated; modal if guest).
+
+
+Question Submission Section (Top): Open to guests.
+
+
+Title: “Ask a Yes/No Question.”
+
+
+Text input: For the question (placeholder: “e.g., Is the Earth flat?”).
+
+
+Category Selection: Dropdown with options like “Science”, “Politics”, “History”, “Technology”, “Health”, “Economy”, “Environment”, “Ethics”, “Social Issues”, “Philosophy”, “Law”, “Culture”, “Other” – required on submit.
+
+
+Radio toggle: “What do you think? ○ Yes ○ No.” (Stores anonymously for guests; ties to user on login).
+
+
+Random Examples: 3-4 tappable example questions below (e.g., “Is climate change human-caused?”, “Did the moon landing happen?”, “Is universal basic income viable?”, “Should AI be regulated?”) – randomize on load; tapping pre-fills input and category.
+
+
+Submit Button: “Forge It!” – Guests can submit (triggers API debate in background, stores question in DB); on success, shows teaser (“Forged! Log in to see the debate.”).
+
+
+Results Section (Dynamic, Per Question):
+
+
+For guests: Teaser card with question echo, category, stance, and blurred metrics (e.g., “Consensus: [?%]” with login prompt overlay).
+
+
+For logged-in: Full card with:
+
+
+LLM Debate: Stacked short responses (e.g., “[LLM]: [Yes/No]. [1 sentence, <20 words]. Confidence: High/Medium/Low.”).
+
+
+Global Metrics: Dashboard of 5 percentage scores (0-100%) based on all LLM answers, computed comprehensively to prioritize truth-seeking over opinions/media bias:
+
+
+Consensus %: % of LLMs agreeing on Yes/No (e.g., 4/5 = 80%; weights higher if all cite independent facts, penalize groupthink by checking reasoning overlap via keyword similarity <50%).
+
+
+Confidence %: Avg self-assessed level across LLMs (High=100, Medium=50, Low=0), adjusted +10% if reasoning references verifiable axioms (e.g., physics laws) vs. -10% for unsubstantiated claims.
+
+
+Bias Awareness %: % of responses free from opinionated language (scan for words like “should”, “believe”; score 100 if 100% stick to first principles/evidence, deduct for media-like phrases via simple regex/pattern matching).
+
+
+Reliability %: % of claims cross-verifiable (e.g., count empirical citations; 100 if all LLMs’ evidence aligns without contradictions, -20% per unresolved discrepancy).
+
+
+Clarity %: Overall simplicity/readability (avg Flesch score >80 for sentences; 100 if all <20 words and logical flow detected via dependency parsing basics).
+
+
+Visuals: Simple progress bars or circles for each, with tooltips explaining formulas (e.g., “Consensus: Fact-weighted agreement to counter propaganda”).
+
+
+Community Engagement: Below metrics, show community vote tallies (e.g., “Relevance: 85% Yes | Polarity: 60% Yes”), plus voting buttons for logged-in users: “Relevant? ○ Yes ○ No” and “My Answer? ○ Yes ○ No” (stores in DB, updates polarity as % split on answer votes). Add a comment box “Your Perspective” (textarea + submit; stores in DB, display threaded comments below, moderate for positivity via keyword filters).
+
+
+Historical Feed (Bottom): Scrollable list of past questions (from DB), ordered by % relevance (descending, based on user relevance votes). Grouped by similarity (cluster via keyword overlap or basic embedding cosine similarity >0.7; show as collapsible sections like “Similar to Climate: 3 questions”).
+
+
+For guests: Compact cards with question title, category, % relevance badge, community polarity teaser (e.g., “Truth Polarity: ??% – Log in to vote”), tap prompts login modal.
+
+
+For logged-in: Full expand on tap with debate/metrics/votes/comments.
+
+
+Filters: Dropdown above feed for sorting/filtering (e.g., by Category, Date (Newest/Oldest), Metric like Consensus >70%, Relevance >80%). Include search bar for keywords (guests see teasers, logged-in see full).
+
+
+Benchmark Page (Linked from Header, Separate Screen; Login-Gated):
+
+
+Title: “LLM Benchmarks: Truth-Seeking Showdown.” (Modal if guest).
+
+
+Overview: Intro text explaining eval methods (e.g., “Scores from all questions, emphasizing first-principles to fight division/propaganda. Metrics weighted for reliability over consensus. Incorporates community polarity for real-world alignment.”).
+
+
+Leaderboards: Top table ranking LLMs (rows: ChatGPT, Grok, etc.; columns: Overall Score %, then per-category % like Science, Politics, Health).
+
+
+Charts & Graphs:
+
+
+Multi-dimensional radar chart: Each LLM as a spoke, dimensions (Consensus, Confidence, Bias Awareness, Reliability, Clarity) – shows strengths/weaknesses across truth levels.
+
+
+Bar graph: Performance per category (x-axis: Categories, y-axis: Avg %; grouped bars for each LLM, filtered by DB question volume).
+
+
+Line graph: Historical trends (e.g., LLM scores over time based on DB question dates).
+
+
+Heatmap: LLM vs. Metric matrix (colors for % scores, incorporating community polarity alignment as a bonus dimension, e.g., +5% if LLM consensus matches >60% user answers).
+
+
+Data Source: Aggregate from DB; compute on load (e.g., avg per LLM/category, with multi-dim analysis via weighted sums: 40% Reliability + 30% Bias Awareness + 20% Consensus + 10% others).
+
+
+Functionalities & Interactions:
+Pre-Prompt for APIs: “Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Output format: [Yes/No]. [One concise sentence of reasoning, max 20 words]. Self-assess confidence: [High/Medium/Low].”
+
+
+On Submit: Parallel API calls (even for guests), parse for debate/metrics (use defined formulas for comprehensive calcs), store question + data (incl. category, votes, comments) in DB. Auto-group new questions into similarity clusters on save. Guests get a pending notification (“Check back after login!”).
+
+
+User Features: Replit auth for signup/login, personalized feed (questions you voted/commented on) post-login, vote/comment limits (e.g., 1 vote per question per user) to encourage thoughtful engagement. Update % relevance and polarity live on votes (e.g., polarity % = % users voting Yes on answer).
+
+
+App Learning: On each submit/vote, update DB with similarity tags (e.g., TF-IDF basics for grouping) to evolve feed sections dynamically.
+
+
+Hooks: Daily random question notification (if logged in), share results with vote/comment link (teaser for guests), empty states like “Submit a question to start – login for the full forge!”.
+
+
+Launch it auto-ready on Replit, test with “Is water wet?” in Science category (pre-populate DB with 5 sample questions for demo: 2 full for logged-in sim, teasers for guest). Make users feel connected and enlightened – truths built together, biases busted, division bridged through votes and perspectives!
