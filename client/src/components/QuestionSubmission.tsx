@@ -163,7 +163,7 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
-                        value={field.value}
+                        value={field.value || ""}
                         className="flex space-x-4 pt-2"
                       >
                         <div className="flex items-center space-x-2">
