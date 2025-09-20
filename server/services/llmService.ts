@@ -185,17 +185,17 @@ export class LLMService {
   private async analyzeGemini(questionText: string): Promise<LLMAnalysis> {
     const startTime = Date.now();
     
-    const model = gemini.getGenerativeModel({ 
+    const response = await gemini.models.generateContent({
       model: "gemini-2.0-flash-exp",
-      generationConfig: {
+      contents: `${SYSTEM_PROMPT}\n\n${questionText}`,
+      config: {
         maxOutputTokens: 400,
         temperature: 0.2,
         topP: 0.9,
       },
     });
     
-    const response = await model.generateContent(`${SYSTEM_PROMPT}\n\n${questionText}`);
-    const content = response.response.text() || "";
+    const content = response.text || "";
     const sanitized = this.sanitizeText(content);
     const parsed = this.parseResponseJSON(sanitized);
 
