@@ -34,7 +34,7 @@ const grok = new OpenAI({
 });
 
 // Perplexity Configuration
-async function perplexityRequest(prompt: string): Promise<any> {
+async function perplexityRequest(prompt: string, systemPrompt: string): Promise<any> {
   // Try current Perplexity models (2025 updated models)
   const models = ["sonar", "sonar-pro"];
   
@@ -51,14 +51,14 @@ async function perplexityRequest(prompt: string): Promise<any> {
           messages: [
             {
               role: "system",
-              content: "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. CRITICAL: Plain ASCII only. No markdown/citations/emojis/sources. Exact format: [Yes|No] — one 20-word max sentence. Confidence: [High/Medium/Low]."
+              content: systemPrompt
             },
             {
               role: "user",
               content: prompt
             }
           ],
-          max_tokens: 150,
+          max_tokens: 400,
           temperature: 0.2,
           top_p: 0.9,
           stream: false
@@ -148,7 +148,7 @@ export class LLMService {
 
     const content = response.choices[0].message.content || "";
     const sanitized = this.sanitizeText(content);
-    const parsed = this.parseResponse(sanitized);
+    const parsed = this.parseResponseJSON(sanitized);
 
     return {
       llmName: 'chatgpt',
@@ -170,7 +170,7 @@ export class LLMService {
     });
 
     const content = response.content[0].type === 'text' ? response.content[0].text : "";
-    const parsed = this.parseResponse(content);
+    const parsed = this.parseResponseJSON(content);
 
     return {
       llmName: 'claude',
@@ -185,12 +185,19 @@ export class LLMService {
   private async analyzeGemini(questionText: string): Promise<LLMAnalysis> {
     const startTime = Date.now();
     
-    const model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const result = await model.generateContent(`${SYSTEM_PROMPT}\n\n${questionText}`);
-
-    const content = result.response.text() || "";
+    const model = gemini.getGenerativeModel({ 
+      model: "gemini-2.0-flash-exp",
+      generationConfig: {
+        maxOutputTokens: 400,
+        temperature: 0.2,
+        topP: 0.9,
+      },
+    });
+    
+    const response = await model.generateContent(`${SYSTEM_PROMPT}\n\n${questionText}`);
+    const content = response.response.text() || "";
     const sanitized = this.sanitizeText(content);
-    const parsed = this.parseResponse(sanitized);
+    const parsed = this.parseResponseJSON(sanitized);
 
     return {
       llmName: 'gemini',
@@ -205,9 +212,9 @@ export class LLMService {
   private async analyzePerplexity(questionText: string): Promise<LLMAnalysis> {
     const startTime = Date.now();
     
-    const response = await perplexityRequest(questionText);
+    const response = await perplexityRequest(questionText, SYSTEM_PROMPT);
     const content = response.choices[0]?.message?.content || "";
-    const parsed = this.parseResponse(content);
+    const parsed = this.parseResponseJSON(content);
 
     return {
       llmName: 'perplexity',
@@ -232,7 +239,7 @@ export class LLMService {
     });
 
     const content = response.choices[0].message.content || "";
-    const parsed = this.parseResponse(content);
+    const parsed = this.parseResponseJSON(content);
 
     return {
       llmName: 'grok',
@@ -258,7 +265,7 @@ export class LLMService {
       .replace(/\[\d+\]/g, '')
       .replace(/\([^)]*\)/g, '')
       // Remove emojis and special chars
-      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
+      .replace(/[\u1F600-\u1F64F]|[\u1F300-\u1F5FF]|[\u1F680-\u1F6FF]|[\u1F1E0-\u1F1FF]|[\u2600-\u26FF]|[\u2700-\u27BF]/g, '')
       // Remove non-printable characters
       .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
       // Collapse whitespace
@@ -266,7 +273,7 @@ export class LLMService {
       .trim();
   }
 
-  private parseResponse(content: string): {
+  private parseResponseJSON(content: string): {
     response: 'yes' | 'no';
     reasoning: string;
     confidence: 'high' | 'medium' | 'low';
@@ -274,6 +281,20 @@ export class LLMService {
     let response: 'yes' | 'no' = 'no';
     let reasoning = '';
     let confidence: 'high' | 'medium' | 'low' = 'medium';
+
+    try {
+      // Try to parse as JSON first
+      const jsonMatch = content.match(/\{[^}]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        response = (parsed.answer === 'yes' || parsed.answer === 'no') ? parsed.answer : 'no';
+        reasoning = parsed.reasoning || 'Analysis completed based on available evidence.';
+        confidence = (parsed.confidence === 'high' || parsed.confidence === 'medium' || parsed.confidence === 'low') ? parsed.confidence : 'medium';
+        return { response, reasoning, confidence };
+      }
+    } catch (e) {
+      // Fall back to pattern matching
+    }
 
     // Parse Yes/No with robust patterns
     const yesNoMatch = content.match(/\[?\s*(Yes|No)\s*\]?[.!:\-\u2014]?/i);
@@ -292,12 +313,13 @@ export class LLMService {
       .replace(/\[?\s*(Yes|No)\s*\]?[.!:\-\u2014]?/gi, '')
       .replace(/(?:Confidence:?\s*)?\[?\s*(High|Medium|Low)\s*\]?/gi, '')
       .replace(/Self-assess confidence:?/gi, '')
+      .replace(/\{[^}]*\}/g, '')
       .trim();
 
-    // Split into words and limit to 20 words
+    // Split into words and limit to reasonable length
     const words = reasoningText.split(/\s+/).filter(word => word.length > 0);
-    if (words.length > 20) {
-      reasoning = words.slice(0, 20).join(' ') + '...';
+    if (words.length > 30) {
+      reasoning = words.slice(0, 30).join(' ') + '...';
     } else {
       reasoning = words.join(' ');
     }
