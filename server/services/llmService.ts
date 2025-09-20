@@ -143,7 +143,7 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
-      max_completion_tokens: 800,
+      max_tokens: 800,
     });
 
     const content = response.choices[0].message.content || "";

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -45,6 +46,7 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -59,16 +61,23 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
     mutationFn: async (data: z.infer<typeof formSchema>) => {
       return await apiRequest("POST", "/api/questions", data);
     },
-    onSuccess: () => {
+    onSuccess: (response: any) => {
       toast({
         title: "Question Forged!",
         description: onLoginRequired 
           ? "Your question is being analyzed. Log in to see the full debate results!"
-          : "Your question is being analyzed by 5 AI models. Results will appear shortly.",
+          : "Redirecting to results...",
       });
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['/api/questions'] });
       setIsSubmitting(false);
+      
+      // Navigate to the question results page immediately
+      if (response?.id) {
+        setTimeout(() => {
+          setLocation(`/question/${response.id}`);
+        }, 1000); // Short delay to show the success toast
+      }
     },
     onError: (error: Error) => {
       console.error("Question submission error:", error);
