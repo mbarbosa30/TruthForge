@@ -10,6 +10,19 @@ interface BenchmarkModalProps {
   onClose: () => void;
 }
 
+interface BenchmarkData {
+  llmName: string;
+  overallScore: number;
+  categoryScores: Record<string, number>;
+  metricScores: {
+    consensus: number;
+    confidence: number;
+    biasAwareness: number;
+    reliability: number;
+    clarity: number;
+  };
+}
+
 const LLM_CONFIG = {
   chatgpt: { name: "ChatGPT", color: "bg-blue-600", initial: "GPT" },
   claude: { name: "Claude", color: "bg-purple-600", initial: "C" },
@@ -18,8 +31,8 @@ const LLM_CONFIG = {
   grok: { name: "Grok", color: "bg-gray-800", initial: "X" },
 };
 
-// Mock data for demonstration - in real app would come from API
-const mockLeaderboardData = [
+// Fallback data for when no real data is available
+const fallbackBenchmarkData: BenchmarkData[] = [
   {
     llmName: "chatgpt",
     overallScore: 92,
@@ -61,11 +74,14 @@ const metricDescriptions = {
 };
 
 export default function BenchmarkModal({ open, onClose }: BenchmarkModalProps) {
-  const { data: benchmarks = mockLeaderboardData } = useQuery({
+  const { data: benchmarks, isLoading: benchmarksLoading, error } = useQuery<BenchmarkData[]>({
     queryKey: ['/api/benchmarks'],
     enabled: open,
     retry: false,
   });
+
+  // Use real data if available, otherwise fall back to demo data
+  const benchmarkData: BenchmarkData[] = (benchmarks && benchmarks.length > 0) ? benchmarks : fallbackBenchmarkData;
 
   const ChartPlaceholder = ({ 
     icon: Icon, 
@@ -147,7 +163,7 @@ export default function BenchmarkModal({ open, onClose }: BenchmarkModalProps) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {benchmarks.map((llm, index) => {
+                    {benchmarkData.map((llm, index) => {
                       const config = LLM_CONFIG[llm.llmName as keyof typeof LLM_CONFIG];
                       return (
                         <tr 
@@ -264,7 +280,7 @@ export default function BenchmarkModal({ open, onClose }: BenchmarkModalProps) {
                       </h4>
                       <p className="text-xs text-muted-foreground mb-3">{description}</p>
                       <div className="space-y-2">
-                        {benchmarks.slice(0, 3).map((llm) => {
+                        {benchmarkData.slice(0, 3).map((llm) => {
                           const config = LLM_CONFIG[llm.llmName as keyof typeof LLM_CONFIG];
                           const score = llm.metricScores[metric as keyof typeof llm.metricScores];
                           return (

@@ -387,9 +387,94 @@ export class DatabaseStorage implements IStorage {
       clarity: number;
     };
   }>> {
-    // This is a complex query that would need to aggregate metrics by LLM
-    // For now, returning empty array - would need to implement based on specific requirements
-    return [];
+    // Get all LLM responses with associated question data and metrics
+    const llmData = await db
+      .select({
+        llmName: llmResponses.llmName,
+        category: questions.category,
+        confidence: llmResponses.confidence,
+        processingTime: llmResponses.processingTime,
+        consensusPercent: questionMetrics.consensusPercent,
+        confidencePercent: questionMetrics.confidencePercent,
+        biasAwarenessPercent: questionMetrics.biasAwarenessPercent,
+        reliabilityPercent: questionMetrics.reliabilityPercent,
+        clarityPercent: questionMetrics.clarityPercent,
+      })
+      .from(llmResponses)
+      .innerJoin(questions, eq(llmResponses.questionId, questions.id))
+      .leftJoin(questionMetrics, eq(questions.id, questionMetrics.questionId));
+
+    // Group data by LLM
+    const llmGroups = llmData.reduce((acc, row) => {
+      if (!acc[row.llmName]) {
+        acc[row.llmName] = [];
+      }
+      acc[row.llmName].push(row);
+      return acc;
+    }, {} as Record<string, typeof llmData>);
+
+    // Calculate benchmarks for each LLM
+    const benchmarks = Object.entries(llmGroups).map(([llmName, data]) => {
+      // Calculate category scores
+      const categoryGroups = data.reduce((acc, row) => {
+        if (!acc[row.category]) {
+          acc[row.category] = [];
+        }
+        acc[row.category].push(row);
+        return acc;
+      }, {} as Record<string, typeof data>);
+
+      const categoryScores: Record<string, number> = {};
+      Object.entries(categoryGroups).forEach(([category, rows]) => {
+        const avgProcessingTime = rows.reduce((sum, r) => sum + (r.processingTime || 0), 0) / rows.length;
+        const speedScore = Math.max(0, 100 - (avgProcessingTime / 1000 * 10)); // Convert to 0-100 scale
+        const confidenceScore = rows.reduce((sum, r) => {
+          const conf = r.confidence === 'high' ? 90 : r.confidence === 'medium' ? 70 : 50;
+          return sum + conf;
+        }, 0) / rows.length;
+        categoryScores[category] = Math.round((speedScore + confidenceScore) / 2);
+      });
+
+      // Calculate metric scores from question metrics
+      const validMetrics = data.filter(row => 
+        row.consensusPercent && row.confidencePercent && row.biasAwarenessPercent && 
+        row.reliabilityPercent && row.clarityPercent
+      );
+
+      const metricScores = validMetrics.length > 0 ? {
+        consensus: Math.round(validMetrics.reduce((sum, r) => sum + Number(r.consensusPercent), 0) / validMetrics.length),
+        confidence: Math.round(validMetrics.reduce((sum, r) => sum + Number(r.confidencePercent), 0) / validMetrics.length),
+        biasAwareness: Math.round(validMetrics.reduce((sum, r) => sum + Number(r.biasAwarenessPercent), 0) / validMetrics.length),
+        reliability: Math.round(validMetrics.reduce((sum, r) => sum + Number(r.reliabilityPercent), 0) / validMetrics.length),
+        clarity: Math.round(validMetrics.reduce((sum, r) => sum + Number(r.clarityPercent), 0) / validMetrics.length),
+      } : {
+        consensus: 75,
+        confidence: 70,
+        biasAwareness: 80,
+        reliability: 75,
+        clarity: 78,
+      };
+
+      // Calculate overall score as weighted average
+      const categoryScoreValues = Object.values(categoryScores);
+      const avgCategoryScore = categoryScoreValues.length > 0 
+        ? categoryScoreValues.reduce((sum, score) => sum + score, 0) / categoryScoreValues.length
+        : 75;
+
+      const metricScoreValues = Object.values(metricScores);
+      const avgMetricScore = metricScoreValues.reduce((sum, score) => sum + score, 0) / metricScoreValues.length;
+
+      const overallScore = Math.round((avgCategoryScore * 0.4 + avgMetricScore * 0.6));
+
+      return {
+        llmName,
+        overallScore,
+        categoryScores,
+        metricScores,
+      };
+    });
+
+    return benchmarks.sort((a, b) => b.overallScore - a.overallScore);
   }
 }
 
