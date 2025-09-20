@@ -161,36 +161,36 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
                   <FormItem>
                     <FormLabel data-testid="label-stance">What do you think?</FormLabel>
                     <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        value={field.value || ""}
-                        className="flex space-x-4 pt-2"
-                      >
+                      <div className="flex space-x-4 pt-2">
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem 
-                            value="yes" 
-                            id="yes" 
+                          <input
+                            type="radio"
+                            id="yes"
+                            name="userStance"
+                            value="yes"
+                            checked={field.value === "yes"}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
                             data-testid="radio-stance-yes"
                           />
                           <Label htmlFor="yes">Yes</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <RadioGroupItem 
-                            value="no" 
-                            id="no" 
+                          <input
+                            type="radio"
+                            id="no"
+                            name="userStance"
+                            value="no"
+                            checked={field.value === "no"}
+                            onChange={(e) => field.onChange(e.target.value)}
+                            className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
                             data-testid="radio-stance-no"
                           />
                           <Label htmlFor="no">No</Label>
                         </div>
-                      </RadioGroup>
+                      </div>
                     </FormControl>
                     <FormMessage />
-                    {form.formState.errors.userStance && (
-                      <div className="text-red-500 text-xs mt-1 p-2 bg-red-50 rounded">
-                        DEBUG: userStance error: {form.formState.errors.userStance.message}<br/>
-                        Current value: "{field.value}" (type: {typeof field.value})
-                      </div>
-                    )}
                   </FormItem>
                 )}
               />
