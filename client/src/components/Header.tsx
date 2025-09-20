@@ -46,18 +46,18 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
       data-testid="header"
     >
       <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center">
+        <div className="flex items-center space-x-3 min-w-0">
+          <div className="flex items-center space-x-2 min-w-0">
+            <div className="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center flex-shrink-0">
               <Search className="text-white text-sm" />
             </div>
-            <h1 className="text-xl font-bold text-primary" data-testid="logo">
+            <h1 className="text-xl font-bold text-primary truncate" data-testid="logo">
               TruthForge
             </h1>
           </div>
         </div>
         
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 flex-shrink-0">
           {onOpenSearch && (
             <Button 
               variant="ghost" 

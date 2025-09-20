@@ -149,8 +149,8 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
       <Card className="relative" data-testid={`card-question-${question.id}`}>
         <CardContent className="p-6">
           <div className="flex items-start justify-between mb-4">
-            <div className="flex-1">
-              <h3 className="font-semibold text-foreground mb-1" data-testid={`text-question-${question.id}`}>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground mb-1 break-words" data-testid={`text-question-${question.id}`}>
                 {question.text}
               </h3>
               <div className="flex items-center space-x-2 text-sm text-muted-foreground">
@@ -206,8 +206,8 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
     <Card data-testid={`card-question-full-${question.id}`}>
       <CardContent className="p-6">
         <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <h3 className="font-semibold text-foreground mb-1" data-testid={`text-question-full-${question.id}`}>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-foreground mb-1 break-words" data-testid={`text-question-full-${question.id}`}>
               {data.question.text}
             </h3>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground">

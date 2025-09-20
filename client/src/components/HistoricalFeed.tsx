@@ -251,8 +251,8 @@ export default function HistoricalFeed({
               >
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <h4 className="font-medium text-foreground mb-1">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-foreground mb-1 break-words">
                         {question.text}
                       </h4>
                       <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-2">
@@ -354,8 +354,8 @@ export default function HistoricalFeed({
                           data-testid={`question-item-${question.id}`}
                         >
                           <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <h3 className="font-medium text-foreground mb-1">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-medium text-foreground mb-1 break-words">
                                 {question.text}
                               </h3>
                               <div className="flex items-center space-x-2 text-sm text-muted-foreground mb-2">
