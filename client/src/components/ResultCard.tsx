@@ -219,6 +219,63 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
           </div>
         </div>
 
+        {/* Final Answer Summary */}
+        {data.llmResponses && data.llmResponses.length > 0 && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg border border-primary/20">
+            <h3 className="text-lg font-bold text-foreground mb-2" data-testid="text-final-answer-title">
+              Final Answer
+            </h3>
+            {(() => {
+              const yesCount = data.llmResponses.filter((r: any) => r.response === 'yes').length;
+              const totalCount = data.llmResponses.length;
+              const consensus = Math.round((yesCount / totalCount) * 100);
+              const isYes = consensus >= 50;
+              
+              const avgConfidence = data.llmResponses.reduce((sum: number, r: any) => {
+                const confMap = { 'high': 85, 'medium': 65, 'low': 35 };
+                return sum + (confMap[r.confidence as keyof typeof confMap] || 50);
+              }, 0) / totalCount;
+              
+              const confidenceLevel = avgConfidence >= 75 ? 'High' : avgConfidence >= 55 ? 'Medium' : 'Low';
+              
+              return (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                      isYes ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900'
+                    }`}>
+                      <span className={`text-2xl font-bold ${
+                        isYes ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
+                      }`}>
+                        {isYes ? '✓' : '✗'}
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-xl font-bold text-foreground" data-testid="text-final-answer">
+                        {isYes ? 'Yes' : 'No'}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {yesCount}/{totalCount} LLMs agree
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className={`text-lg font-semibold ${
+                      confidenceLevel === 'High' ? 'text-green-600' :
+                      confidenceLevel === 'Medium' ? 'text-yellow-600' : 'text-red-600'
+                    }`} data-testid="text-confidence-level">
+                      {confidenceLevel} Confidence
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {Math.round(avgConfidence)}% certainty
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+
         {/* LLM Debate Section */}
         {data.llmResponses && data.llmResponses.length > 0 && (
           <div className="mb-6">
@@ -247,7 +304,9 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                             {response.confidence} Confidence
                           </span>
                         </div>
-                        <p className="text-sm text-foreground">{response.reasoning}</p>
+                        <p className="text-sm text-foreground break-words overflow-wrap-anywhere leading-relaxed">
+                          {response.reasoning}
+                        </p>
                       </div>
                     </div>
                   </div>
