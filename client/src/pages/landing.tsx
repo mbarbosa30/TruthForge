@@ -34,7 +34,7 @@ export default function Landing() {
         />
 
         <section className="space-y-6" data-testid="results-section">
-          {questions.slice(0, 3).map((question: any) => (
+          {questions.slice(0, 1).map((question: any) => (
             <ResultCard 
               key={question.id}
               question={question}
@@ -48,7 +48,7 @@ export default function Landing() {
         <HistoricalFeed 
           questions={questions}
           isLoading={isLoading}
-          isGuest={true}
+          isGuest={false}
           onLoginRequired={() => setShowAuthModal(true)}
           data-testid="historical-feed"
         />
