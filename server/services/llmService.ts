@@ -58,7 +58,7 @@ async function perplexityRequest(prompt: string, systemPrompt: string): Promise<
               content: prompt
             }
           ],
-          max_tokens: 400,
+          max_tokens: 800,
           temperature: 0.2,
           top_p: 0.9,
           stream: false
@@ -94,7 +94,7 @@ async function perplexityRequest(prompt: string, systemPrompt: string): Promise<
   }
 }
 
-const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Return ONLY this JSON object, ASCII only: {\"answer\":\"yes|no\",\"confidence\":\"high|medium|low\",\"reasoning\":\"120-180 words explaining your position with verifiable facts and logical reasoning\"}";
+const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Provide detailed reasoning with specific examples and evidence. Return ONLY this JSON object, ASCII only: {\"answer\":\"yes|no\",\"confidence\":\"high|medium|low\",\"reasoning\":\"Write 150-250 words of detailed analysis explaining your position with specific facts, evidence, and logical reasoning. Include concrete examples where applicable.\"}";
 
 export interface LLMAnalysis {
   llmName: string;
@@ -143,7 +143,7 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
-      max_completion_tokens: 400,
+      max_completion_tokens: 800,
     });
 
     const content = response.choices[0].message.content || "";
@@ -164,7 +164,7 @@ export class LLMService {
     const startTime = Date.now();
     
     const response = await anthropic.messages.create({
-      max_tokens: 400,
+      max_tokens: 800,
       messages: [{ role: 'user', content: `${SYSTEM_PROMPT}\n\n${questionText}` }],
       model: DEFAULT_MODEL_STR,
     });
@@ -189,7 +189,7 @@ export class LLMService {
       model: "gemini-2.0-flash-exp",
       contents: `${SYSTEM_PROMPT}\n\n${questionText}`,
       config: {
-        maxOutputTokens: 400,
+        maxOutputTokens: 800,
         temperature: 0.2,
         topP: 0.9,
       },
@@ -235,7 +235,7 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
-      max_tokens: 150,
+      max_tokens: 800,
     });
 
     const content = response.choices[0].message.content || "";
@@ -318,15 +318,22 @@ export class LLMService {
 
     // Split into words and limit to reasonable length
     const words = reasoningText.split(/\s+/).filter(word => word.length > 0);
-    if (words.length > 30) {
-      reasoning = words.slice(0, 30).join(' ') + '...';
+    if (words.length > 200) {
+      reasoning = words.slice(0, 200).join(' ') + '...';
     } else {
       reasoning = words.join(' ');
     }
 
-    // Fallback if no reasoning found
-    if (!reasoning || reasoning.length < 3) {
-      reasoning = 'Analysis completed based on available evidence.';
+    // Improved fallback - try to extract any meaningful content first
+    if (!reasoning || reasoning.length < 10) {
+      // Try to extract any sentence from the original content
+      const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 20);
+      if (sentences.length > 0) {
+        const firstSentence = sentences[0].trim();
+        reasoning = firstSentence.substring(0, 150) + (firstSentence.length > 150 ? '...' : '');
+      } else {
+        reasoning = 'Detailed analysis provided based on available evidence and logical reasoning.';
+      }
     }
 
     return { response, reasoning, confidence };
