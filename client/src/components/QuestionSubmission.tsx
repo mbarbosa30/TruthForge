@@ -212,7 +212,7 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
                 <Button
                   key={index}
                   variant="outline"
-                  className="text-left p-3 h-auto text-sm text-muted-foreground hover:bg-muted/80 transition-colors justify-start"
+                  className="text-left p-3 h-auto text-sm text-muted-foreground hover:bg-muted/80 transition-colors justify-start whitespace-normal break-words"
                   onClick={() => handleExampleClick(example)}
                   data-testid={`button-example-${index}`}
                 >
