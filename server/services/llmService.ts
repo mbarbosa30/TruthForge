@@ -35,41 +35,66 @@ const grok = new OpenAI({
 
 // Perplexity Configuration
 async function perplexityRequest(prompt: string): Promise<any> {
-  const response = await fetch('https://api.perplexity.ai/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${process.env.PERPLEXITY_API_KEY || process.env.PERPLEXITY_API_KEY_ENV_VAR || ""}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: "llama-3.1-sonar-small-128k-online",
-      messages: [
-        {
-          role: "system",
-          content: "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Output format: [Yes/No]. [One concise sentence of reasoning, max 20 words]. Self-assess confidence: [High/Medium/Low]."
+  // Try online model first, fallback to chat model if it fails
+  const models = ["llama-3.1-sonar-small-128k-online", "llama-3.1-sonar-small-128k-chat"];
+  
+  for (const model of models) {
+    try {
+      const response = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.PERPLEXITY_API_KEY || process.env.PERPLEXITY_API_KEY_ENV_VAR || ""}`,
+          'Content-Type': 'application/json',
         },
-        {
-          role: "user",
-          content: prompt
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "system",
+              content: "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. CRITICAL: Plain ASCII only. No markdown/citations/emojis/sources. Exact format: [Yes|No] — one 20-word max sentence. Confidence: [High/Medium/Low]."
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          max_tokens: 150,
+          temperature: 0.2,
+          top_p: 0.9,
+          stream: false
+          // Removed presence_penalty and frequency_penalty - not supported by Perplexity
+        })
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        console.error(`Perplexity API error with model ${model}:`, {
+          status: response.status,
+          statusText: response.statusText,
+          body: errorBody
+        });
+        
+        // If this is the last model to try, throw the error
+        if (model === models[models.length - 1]) {
+          throw new Error(`Perplexity API error: ${response.status} - ${errorBody}`);
         }
-      ],
-      max_tokens: 150,
-      temperature: 0.2,
-      top_p: 0.9,
-      stream: false,
-      presence_penalty: 0,
-      frequency_penalty: 1
-    })
-  });
+        // Otherwise, continue to the next model
+        continue;
+      }
 
-  if (!response.ok) {
-    throw new Error(`Perplexity API error: ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      console.error(`Perplexity request failed with model ${model}:`, error);
+      // If this is the last model to try, re-throw the error
+      if (model === models[models.length - 1]) {
+        throw error;
+      }
+      // Otherwise, continue to the next model
+    }
   }
-
-  return await response.json();
 }
 
-const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Output format: [Yes/No]. [One concise sentence of reasoning, max 20 words]. Self-assess confidence: [High/Medium/Low].";
+const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. CRITICAL: Plain ASCII only. No markdown/citations/emojis. Exact format: [Yes|No] — one 20-word max sentence. Confidence: [High/Medium/Low].";
 
 export interface LLMAnalysis {
   llmName: string;
@@ -99,17 +124,10 @@ export class LLMService {
       if (result.status === 'fulfilled') {
         analyses.push(result.value);
       } else {
-        console.error(`LLM ${index} analysis failed:`, result.reason);
-        // Add a fallback response
         const llmNames = ['chatgpt', 'claude', 'gemini', 'perplexity', 'grok'];
-        analyses.push({
-          llmName: llmNames[index],
-          response: 'no',
-          reasoning: 'Analysis failed due to technical error',
-          confidence: 'low',
-          rawResponse: `Error: ${result.reason?.message || 'Unknown error'}`,
-          processingTime: Date.now() - startTime,
-        });
+        console.error(`LLM ${llmNames[index]} analysis failed:`, result.reason);
+        // Don't add a fallback response - exclude failed LLMs from analysis
+        // This prevents skewing consensus with artificial 'no' responses
       }
     });
 
@@ -125,10 +143,12 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
+      max_tokens: 250,
     });
 
     const content = response.choices[0].message.content || "";
-    const parsed = this.parseResponse(content);
+    const sanitized = this.sanitizeText(content);
+    const parsed = this.parseResponse(sanitized);
 
     return {
       llmName: 'chatgpt',
@@ -165,20 +185,21 @@ export class LLMService {
   private async analyzeGemini(questionText: string): Promise<LLMAnalysis> {
     const startTime = Date.now();
     
-    const response = await gemini.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `${SYSTEM_PROMPT}\n\n${questionText}`,
-    });
+    const model = gemini.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const result = await model.generateContent([{
+      text: `${SYSTEM_PROMPT}\n\n${questionText}`
+    }]);
 
-    const content = response.text || "";
-    const parsed = this.parseResponse(content);
+    const content = result.response.text() || "";
+    const sanitized = this.sanitizeText(content);
+    const parsed = this.parseResponse(sanitized);
 
     return {
       llmName: 'gemini',
       response: parsed.response,
       reasoning: parsed.reasoning,
       confidence: parsed.confidence,
-      rawResponse: content,
+      rawResponse: sanitized,
       processingTime: Date.now() - startTime,
     };
   }
@@ -225,41 +246,67 @@ export class LLMService {
     };
   }
 
+  private sanitizeText(text: string): string {
+    return text
+      // Normalize Unicode
+      .normalize('NFC')
+      // Remove markdown formatting
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/~~([^~]+)~~/g, '$1')
+      // Remove citations and brackets
+      .replace(/\[\d+\]/g, '')
+      .replace(/\([^)]*\)/g, '')
+      // Remove emojis and special chars
+      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
+      // Remove non-printable characters
+      .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
+      // Collapse whitespace
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   private parseResponse(content: string): {
     response: 'yes' | 'no';
     reasoning: string;
     confidence: 'high' | 'medium' | 'low';
   } {
-    const lines = content.trim().split('\n');
     let response: 'yes' | 'no' = 'no';
     let reasoning = '';
     let confidence: 'high' | 'medium' | 'low' = 'medium';
 
-    // Parse Yes/No
-    const yesNoMatch = content.match(/\b(Yes|No)\b/i);
+    // Parse Yes/No with robust patterns
+    const yesNoMatch = content.match(/\[?\s*(Yes|No)\s*\]?[.!:\-\u2014]?/i);
     if (yesNoMatch) {
       response = yesNoMatch[1].toLowerCase() as 'yes' | 'no';
     }
 
-    // Parse confidence
-    const confidenceMatch = content.match(/\b(High|Medium|Low)\b/i);
+    // Parse confidence with robust patterns  
+    const confidenceMatch = content.match(/(?:Confidence:?\s*)?\[?\s*(High|Medium|Low)\s*\]?/i);
     if (confidenceMatch) {
       confidence = confidenceMatch[1].toLowerCase() as 'high' | 'medium' | 'low';
     }
 
-    // Extract reasoning (look for sentence between Yes/No and confidence)
-    const reasoningMatch = content.match(/(?:Yes|No)[.!]?\s*(.+?)(?:\s*(?:High|Medium|Low))?$/i);
-    if (reasoningMatch) {
-      reasoning = reasoningMatch[1].trim().replace(/Self-assess confidence:?/i, '').trim();
+    // Extract reasoning more robustly
+    let reasoningText = content
+      .replace(/\[?\s*(Yes|No)\s*\]?[.!:\-\u2014]?/gi, '')
+      .replace(/(?:Confidence:?\s*)?\[?\s*(High|Medium|Low)\s*\]?/gi, '')
+      .replace(/Self-assess confidence:?/gi, '')
+      .trim();
+
+    // Split into words and limit to 20 words
+    const words = reasoningText.split(/\s+/).filter(word => word.length > 0);
+    if (words.length > 20) {
+      reasoning = words.slice(0, 20).join(' ') + '...';
+    } else {
+      reasoning = words.join(' ');
     }
 
-    if (!reasoning) {
-      reasoning = content.replace(/\b(Yes|No)\b/gi, '').replace(/\b(High|Medium|Low)\b/gi, '').trim();
-    }
-
-    // Ensure reasoning is not too long
-    if (reasoning.length > 100) {
-      reasoning = reasoning.substring(0, 97) + '...';
+    // Fallback if no reasoning found
+    if (!reasoning || reasoning.length < 3) {
+      reasoning = 'Analysis completed based on available evidence.';
     }
 
     return { response, reasoning, confidence };
