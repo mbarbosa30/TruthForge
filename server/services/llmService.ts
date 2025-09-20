@@ -94,7 +94,7 @@ async function perplexityRequest(prompt: string): Promise<any> {
   }
 }
 
-const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. CRITICAL: Plain ASCII only. No markdown/citations/emojis. Exact format: [Yes|No] — one 20-word max sentence. Confidence: [High/Medium/Low].";
+const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Return ONLY this JSON object, ASCII only: {\"answer\":\"yes|no\",\"confidence\":\"high|medium|low\",\"reasoning\":\"120-180 words explaining your position with verifiable facts and logical reasoning\"}";
 
 export interface LLMAnalysis {
   llmName: string;
@@ -143,7 +143,7 @@ export class LLMService {
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
-      max_completion_tokens: 250,
+      max_completion_tokens: 400,
     });
 
     const content = response.choices[0].message.content || "";
@@ -164,7 +164,7 @@ export class LLMService {
     const startTime = Date.now();
     
     const response = await anthropic.messages.create({
-      max_tokens: 150,
+      max_tokens: 400,
       messages: [{ role: 'user', content: `${SYSTEM_PROMPT}\n\n${questionText}` }],
       model: DEFAULT_MODEL_STR,
     });

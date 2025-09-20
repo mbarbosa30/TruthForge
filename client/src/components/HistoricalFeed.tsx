@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Search, ChevronDown, ChevronUp, Leaf, Cpu, Users, Globe, Plus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 
 interface HistoricalFeedProps {
   questions: any[];
@@ -97,6 +98,7 @@ export default function HistoricalFeed({
   const [filterCategory, setFilterCategory] = useState("all");
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [loadMoreCount, setLoadMoreCount] = useState(0);
+  const { isAuthenticated } = useAuth();
 
   // Fetch question metrics from API
   const questionIds = questions.map(q => q.id);
@@ -140,7 +142,7 @@ export default function HistoricalFeed({
   };
 
   const handleQuestionClick = (question: any) => {
-    if (isGuest && onLoginRequired) {
+    if (!isAuthenticated && onLoginRequired) {
       onLoginRequired();
     }
     // In a real app, this would navigate to question detail or expand inline

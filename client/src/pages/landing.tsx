@@ -48,7 +48,7 @@ export default function Landing() {
         <HistoricalFeed 
           questions={questions}
           isLoading={isLoading}
-          isGuest={true}
+          isGuest={false}
           onLoginRequired={() => setShowAuthModal(true)}
           data-testid="historical-feed"
         />
