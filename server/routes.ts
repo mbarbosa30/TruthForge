@@ -232,6 +232,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Question metrics for feed display
+  app.post('/api/questions/metrics', async (req, res) => {
+    try {
+      const { questionIds } = req.body;
+      
+      if (!Array.isArray(questionIds)) {
+        return res.status(400).json({ message: "questionIds must be an array" });
+      }
+
+      const metrics = await storage.getQuestionMetricsForFeed(questionIds);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching question metrics:", error);
+      res.status(500).json({ message: "Failed to fetch question metrics" });
+    }
+  });
+
   // Example questions for demo
   app.get('/api/example-questions', async (req, res) => {
     const examples = [

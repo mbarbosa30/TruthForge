@@ -172,11 +172,11 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
           <div className="blur-content space-y-4">
             <MetricsDisplay 
               metrics={{
-                consensusPercent: 85,
-                confidencePercent: 72,
-                biasAwarenessPercent: 91,
-                reliabilityPercent: 68,
-                clarityPercent: 89,
+                consensusPercent: question.metrics?.consensusPercent || 85,
+                confidencePercent: question.metrics?.confidencePercent || 72,
+                biasAwarenessPercent: question.metrics?.biasAwarenessPercent || 91,
+                reliabilityPercent: question.metrics?.reliabilityPercent || 68,
+                clarityPercent: question.metrics?.clarityPercent || 89,
               }}
             />
           </div>

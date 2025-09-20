@@ -476,6 +476,121 @@ export class DatabaseStorage implements IStorage {
 
     return benchmarks.sort((a, b) => b.overallScore - a.overallScore);
   }
+
+  async getQuestionRelevanceScore(questionId: string): Promise<number> {
+    const result = await db
+      .select({
+        total: count(relevanceVotes.id),
+        relevant: sql<number>`count(case when ${relevanceVotes.vote} = true then 1 end)`,
+      })
+      .from(relevanceVotes)
+      .where(eq(relevanceVotes.questionId, questionId))
+      .groupBy(relevanceVotes.questionId);
+
+    if (result.length === 0 || result[0].total === 0) return 0;
+    
+    return Math.round((Number(result[0].relevant) / Number(result[0].total)) * 100);
+  }
+
+  async getCommunityAnswerPercent(questionId: string): Promise<number> {
+    const result = await db
+      .select({
+        total: count(answerVotes.id),
+        yesVotes: sql<number>`count(case when ${answerVotes.vote} = true then 1 end)`,
+      })
+      .from(answerVotes)
+      .where(eq(answerVotes.questionId, questionId))
+      .groupBy(answerVotes.questionId);
+
+    if (result.length === 0 || result[0].total === 0) return 0;
+    
+    return Math.round((Number(result[0].yesVotes) / Number(result[0].total)) * 100);
+  }
+
+  async getQuestionConsensusScore(questionId: string): Promise<number> {
+    const result = await db
+      .select({
+        consensusPercent: questionMetrics.consensusPercent,
+      })
+      .from(questionMetrics)
+      .where(eq(questionMetrics.questionId, questionId))
+      .limit(1);
+
+    if (result.length === 0 || !result[0].consensusPercent) return 0;
+    
+    return Math.round(Number(result[0].consensusPercent));
+  }
+
+  async getQuestionMetricsForFeed(questionIds: string[]): Promise<Record<string, {
+    relevanceScore: number;
+    communityAnswerPercent: number;
+    consensusScore: number;
+  }>> {
+    if (questionIds.length === 0) return {};
+
+    // Get all metrics in parallel to avoid N+1 queries
+    const [relevanceData, answerData, consensusData] = await Promise.all([
+      db
+        .select({
+          questionId: relevanceVotes.questionId,
+          total: count(relevanceVotes.id),
+          relevant: sql<number>`count(case when ${relevanceVotes.vote} = true then 1 end)`,
+        })
+        .from(relevanceVotes)
+        .where(inArray(relevanceVotes.questionId, questionIds))
+        .groupBy(relevanceVotes.questionId),
+      
+      db
+        .select({
+          questionId: answerVotes.questionId,
+          total: count(answerVotes.id),
+          yesVotes: sql<number>`count(case when ${answerVotes.vote} = true then 1 end)`,
+        })
+        .from(answerVotes)
+        .where(inArray(answerVotes.questionId, questionIds))
+        .groupBy(answerVotes.questionId),
+      
+      db
+        .select({
+          questionId: questionMetrics.questionId,
+          consensusPercent: questionMetrics.consensusPercent,
+        })
+        .from(questionMetrics)
+        .where(inArray(questionMetrics.questionId, questionIds))
+    ]);
+
+    const result: Record<string, {
+      relevanceScore: number;
+      communityAnswerPercent: number;
+      consensusScore: number;
+    }> = {};
+
+    // Process all question IDs, providing defaults for missing data
+    questionIds.forEach(questionId => {
+      const relevanceRecord = relevanceData.find(r => r.questionId === questionId);
+      const relevanceScore = relevanceRecord && relevanceRecord.total > 0
+        ? Math.round((Number(relevanceRecord.relevant) / Number(relevanceRecord.total)) * 100)
+        : 0;
+
+      const answerRecord = answerData.find(r => r.questionId === questionId);
+      const communityAnswerPercent = answerRecord && answerRecord.total > 0
+        ? Math.round((Number(answerRecord.yesVotes) / Number(answerRecord.total)) * 100)
+        : 0;
+
+      const consensusRecord = consensusData.find(r => r.questionId === questionId);
+      const consensusScore = consensusRecord && consensusRecord.consensusPercent
+        ? Math.round(Number(consensusRecord.consensusPercent))
+        : 0;
+
+      result[questionId] = {
+        relevanceScore,
+        communityAnswerPercent,
+        consensusScore,
+      };
+    });
+
+    return result;
+  }
 }
 
 export const storage = new DatabaseStorage();

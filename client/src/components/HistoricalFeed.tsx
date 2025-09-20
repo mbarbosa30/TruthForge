@@ -9,6 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, ChevronDown, ChevronUp, Leaf, Cpu, Users, Globe, Plus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { apiRequest } from "@/lib/queryClient";
 
 interface HistoricalFeedProps {
   questions: any[];
@@ -97,6 +98,18 @@ export default function HistoricalFeed({
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [loadMoreCount, setLoadMoreCount] = useState(0);
 
+  // Fetch question metrics from API
+  const questionIds = questions.map(q => q.id);
+  const { data: questionMetrics = {} } = useQuery({
+    queryKey: ['/api/questions/metrics', questionIds],
+    queryFn: () => apiRequest('/api/questions/metrics', {
+      method: 'POST',
+      body: { questionIds }
+    }),
+    enabled: questionIds.length > 0,
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
+
   // Filter and sort questions
   const filteredQuestions = questions.filter(question => {
     const matchesSearch = !searchQuery || 
@@ -126,18 +139,18 @@ export default function HistoricalFeed({
   };
 
   const getRelevanceScore = (question: any) => {
-    // Mock calculation - in real app would come from votes
-    return Math.floor(Math.random() * 30) + 70; // 70-100%
+    const metrics = questionMetrics[question.id];
+    return metrics?.relevanceScore ?? 0;
   };
 
   const getCommunityAnswerPercent = (question: any) => {
-    // Mock calculation - in real app would come from answer votes
-    return Math.floor(Math.random() * 40) + 50; // 50-90%
+    const metrics = questionMetrics[question.id];
+    return metrics?.communityAnswerPercent ?? 0;
   };
 
   const getConsensusScore = (question: any) => {
-    // Mock calculation - in real app would come from metrics
-    return Math.floor(Math.random() * 40) + 60; // 60-100%
+    const metrics = questionMetrics[question.id];
+    return metrics?.consensusScore ?? 0;
   };
 
   if (isLoading) {
