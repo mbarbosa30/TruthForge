@@ -185,6 +185,12 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
                       </RadioGroup>
                     </FormControl>
                     <FormMessage />
+                    {form.formState.errors.userStance && (
+                      <div className="text-red-500 text-xs mt-1 p-2 bg-red-50 rounded">
+                        DEBUG: userStance error: {form.formState.errors.userStance.message}<br/>
+                        Current value: "{field.value}" (type: {typeof field.value})
+                      </div>
+                    )}
                   </FormItem>
                 )}
               />
