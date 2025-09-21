@@ -43,8 +43,8 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
                 className="w-full bg-primary text-primary-foreground py-3 px-6 rounded-lg font-semibold hover:bg-primary/90 transition-colors flex items-center justify-center"
                 data-testid="button-login-replit"
               >
-                <Code className="mr-2 h-4 w-4" />
-                Continue with Replit
+                <User className="mr-2 h-4 w-4" />
+                Sign in to continue
               </Button>
               
               <div className="relative">
