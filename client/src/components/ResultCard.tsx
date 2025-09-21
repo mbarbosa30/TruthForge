@@ -158,7 +158,16 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                   {question.category}
                 </Badge>
                 <span data-testid={`text-time-${question.id}`}>
-                  {formatDistanceToNow(new Date(question.createdAt), { addSuffix: true })}
+                  {question.createdAt ? 
+                    (() => {
+                      try {
+                        const date = new Date(question.createdAt);
+                        return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true });
+                      } catch {
+                        return 'Just now';
+                      }
+                    })() : 'Just now'
+                  }
                 </span>
               </div>
             </div>
@@ -200,7 +209,19 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
   }
 
   const data = questionData;
-  if (!data) return null;
+  if (!data || !data.question) {
+    return (
+      <Card data-testid={`card-question-loading-${question.id}`}>
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-6 bg-muted rounded w-3/4"></div>
+            <div className="h-4 bg-muted rounded w-1/2"></div>
+            <div className="h-32 bg-muted rounded"></div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card data-testid={`card-question-full-${question.id}`}>
@@ -214,7 +235,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
               <Badge className={`${getCategoryColor(data.question.category)} text-xs font-medium`}>
                 {data.question.category}
               </Badge>
-              <span>{formatDistanceToNow(new Date(data.question.createdAt), { addSuffix: true })}</span>
+              <span>{data.question.createdAt ? (() => { try { const date = new Date(data.question.createdAt); return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true }); } catch { return 'Just now'; } })() : 'Just now'}</span>
             </div>
           </div>
         </div>
@@ -450,7 +471,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                             {comment.user.firstName || comment.user.email || 'Anonymous'}
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
+                            {comment.createdAt ? (() => { try { const date = new Date(comment.createdAt); return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true }); } catch { return 'Just now'; } })() : 'Just now'}
                           </span>
                         </div>
                         <p className="text-sm text-foreground">{comment.content}</p>
