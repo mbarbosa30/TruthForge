@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 
 export default function Question() {
   const [match, params] = useRoute("/question/:id");
@@ -25,6 +26,7 @@ export default function Question() {
   if (isLoading) {
     return (
       <div className="bg-background text-foreground min-h-screen" data-testid="question-page">
+        <SEOHead title="Loading Question..." description="Loading question details and AI analysis..." />
         <Header />
         <main className="max-w-4xl mx-auto px-4 py-6">
           <Button 
@@ -49,6 +51,7 @@ export default function Question() {
   if (error || !question) {
     return (
       <div className="bg-background text-foreground min-h-screen" data-testid="question-page">
+        <SEOHead {...SEO_CONFIGS.NOT_FOUND} />
         <Header />
         <main className="max-w-4xl mx-auto px-4 py-6">
           <Button 
@@ -72,6 +75,7 @@ export default function Question() {
 
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="question-page">
+      <SEOHead {...SEO_CONFIGS.QUESTION(question?.question?.text || "Question Details")} />
       <Header />
       
       <main className="max-w-4xl mx-auto px-4 py-6">

@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import QuestionSubmission from "@/components/QuestionSubmission";
 import ResultCard from "@/components/ResultCard";
 import HistoricalFeed from "@/components/HistoricalFeed";
+import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 
 export default function Home() {
 
@@ -18,6 +19,7 @@ export default function Home() {
 
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="home-page">
+      <SEOHead {...SEO_CONFIGS.HOME} />
       <Header 
         data-testid="header-component"
       />

@@ -5,6 +5,7 @@ import QuestionSubmission from "@/components/QuestionSubmission";
 import ResultCard from "@/components/ResultCard";
 import HistoricalFeed from "@/components/HistoricalFeed";
 import AuthModal from "@/components/AuthModal";
+import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 
 export default function Landing() {
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -21,6 +22,7 @@ export default function Landing() {
 
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="landing-page">
+      <SEOHead {...SEO_CONFIGS.LANDING} />
       <Header 
         onToggleAuth={() => setShowAuthModal(true)}
         data-testid="header-component"

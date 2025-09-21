@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Activity, TrendingUp, BarChart3, Zap } from "lucide-react";
 import { Link } from "wouter";
+import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 import {
   BarChart,
   Bar,
@@ -167,6 +168,7 @@ export default function Benchmarks() {
 
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="benchmarks-page">
+      <SEOHead {...SEO_CONFIGS.BENCHMARKS} />
       {/* Header */}
       <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border z-10">
         <div className="max-w-6xl mx-auto px-4 py-4">
