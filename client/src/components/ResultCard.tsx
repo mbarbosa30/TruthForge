@@ -36,7 +36,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
 
   const { data: questionData } = useQuery({
     queryKey: ['/api/questions', question.id],
-    enabled: !isGuest,
+    enabled: !isGuest && !question.llmResponses, // Only fetch if we don't already have the data
     retry: false,
   });
 
@@ -208,7 +208,8 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
     );
   }
 
-  const data = questionData;
+  // Use passed-in question data if available (from Question page), otherwise use fetched data
+  const data = question.llmResponses ? question : questionData;
   if (!data || !data.question) {
     return (
       <Card data-testid={`card-question-loading-${question.id}`}>

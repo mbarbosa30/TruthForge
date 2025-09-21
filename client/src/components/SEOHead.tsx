@@ -8,6 +8,7 @@ interface SEOHeadProps {
   ogType?: string;
   canonical?: string;
   twitterCard?: 'summary' | 'summary_large_image';
+  robots?: string;
 }
 
 const DEFAULT_TITLE = "TruthForge Lite";
@@ -23,11 +24,15 @@ export default function SEOHead({
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   canonical,
-  twitterCard = 'summary_large_image'
+  twitterCard = 'summary_large_image',
+  robots = 'index, follow'
 }: SEOHeadProps) {
   
   const fullTitle = title === DEFAULT_TITLE ? title : `${title} | ${DEFAULT_TITLE}`;
-  const canonicalUrl = canonical || (typeof window !== 'undefined' ? window.location.href : SITE_URL);
+  // Clean canonical URL by removing query strings and fragments
+  const cleanUrl = typeof window !== 'undefined' ? 
+    `${window.location.origin}${window.location.pathname}` : SITE_URL;
+  const canonicalUrl = canonical || cleanUrl;
   const fullOgImage = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
 
   useEffect(() => {
@@ -67,7 +72,7 @@ export default function SEOHead({
     updateMeta('description', description);
     updateMeta('keywords', keywords);
     updateMeta('author', 'TruthForge');
-    updateMeta('robots', 'index, follow');
+    updateMeta('robots', robots);
     
     // Open Graph meta tags
     updateMeta('og:title', fullTitle, true);
@@ -164,6 +169,7 @@ export const SEO_CONFIGS = {
   NOT_FOUND: {
     title: "Page Not Found",
     description: "The page you're looking for doesn't exist. Return to TruthForge Lite to explore AI-powered truth-seeking debates.",
-    keywords: DEFAULT_KEYWORDS
+    keywords: DEFAULT_KEYWORDS,
+    robots: "noindex, nofollow"
   }
 };
