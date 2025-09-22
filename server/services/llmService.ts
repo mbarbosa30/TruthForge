@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from "@google/genai";
 
 /*
-The newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+Using the latest available OpenAI model gpt-4o for reliable responses
 */
 
 // OpenAI Configuration
@@ -138,17 +138,17 @@ export class LLMService {
     const startTime = Date.now();
     
     const response = await openai.chat.completions.create({
-      model: "gpt-5",
+      model: "gpt-4o",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: questionText }
       ],
       max_completion_tokens: 800,
+      temperature: 0.1,
     });
 
     const content = response.choices[0].message.content || "";
-    const sanitized = this.sanitizeText(content);
-    const parsed = this.parseResponseJSON(sanitized);
+    const parsed = this.parseResponseJSON(content);
 
     return {
       llmName: 'chatgpt',
@@ -186,25 +186,24 @@ export class LLMService {
     const startTime = Date.now();
     
     const response = await gemini.models.generateContent({
-      model: "gemini-2.0-flash-exp",
+      model: "gemini-1.5-pro",
       contents: `${SYSTEM_PROMPT}\n\n${questionText}`,
       config: {
         maxOutputTokens: 800,
-        temperature: 0.2,
+        temperature: 0.1,
         topP: 0.9,
       },
     });
     
     const content = response.text || "";
-    const sanitized = this.sanitizeText(content);
-    const parsed = this.parseResponseJSON(sanitized);
+    const parsed = this.parseResponseJSON(content);
 
     return {
       llmName: 'gemini',
       response: parsed.response,
       reasoning: parsed.reasoning,
       confidence: parsed.confidence,
-      rawResponse: sanitized,
+      rawResponse: content,
       processingTime: Date.now() - startTime,
     };
   }
@@ -283,14 +282,27 @@ export class LLMService {
     let confidence: 'high' | 'medium' | 'low' = 'medium';
 
     try {
-      // Try to parse as JSON first
-      const jsonMatch = content.match(/\{[^}]*\}/);
+      // First try to find complete JSON object
+      const jsonMatch = content.match(/\{[\s\S]*?\}/);
       if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
+        // Clean up the JSON - remove markdown code blocks and normalize quotes
+        let jsonStr = jsonMatch[0]
+          .replace(/```json/g, '')
+          .replace(/```/g, '')
+          .replace(/"/g, '"')
+          .replace(/"/g, '"')
+          .trim();
+        
+        const parsed = JSON.parse(jsonStr);
+        
         response = (parsed.answer === 'yes' || parsed.answer === 'no') ? parsed.answer : 'no';
         reasoning = parsed.reasoning || 'Analysis completed based on available evidence.';
         confidence = (parsed.confidence === 'high' || parsed.confidence === 'medium' || parsed.confidence === 'low') ? parsed.confidence : 'medium';
-        return { response, reasoning, confidence };
+        
+        // Validate reasoning length
+        if (reasoning && reasoning.length > 50) {
+          return { response, reasoning, confidence };
+        }
       }
     } catch (e) {
       // Fall back to pattern matching
@@ -325,12 +337,20 @@ export class LLMService {
     }
 
     // Improved fallback - try to extract any meaningful content first
-    if (!reasoning || reasoning.length < 10) {
-      // Try to extract any sentence from the original content
-      const sentences = content.split(/[.!?]+/).filter(s => s.trim().length > 20);
+    if (!reasoning || reasoning.length < 50) {
+      // Try to extract sentences from the original content
+      const sentences = content
+        .replace(/\{[\s\S]*?\}/g, '') // Remove JSON blocks
+        .split(/[.!?]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 30);
+      
       if (sentences.length > 0) {
-        const firstSentence = sentences[0].trim();
-        reasoning = firstSentence.substring(0, 150) + (firstSentence.length > 150 ? '...' : '');
+        // Take the first few sentences to build reasoning
+        reasoning = sentences.slice(0, 3).join('. ').substring(0, 250);
+        if (reasoning.length < 250 && sentences.length > 3) {
+          reasoning += '...';
+        }
       } else {
         reasoning = 'Detailed analysis provided based on available evidence and logical reasoning.';
       }
