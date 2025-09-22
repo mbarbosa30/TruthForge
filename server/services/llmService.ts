@@ -142,7 +142,7 @@ export class LLMService {
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: questionText }
         ],
-        max_tokens: 800,
+        max_completion_tokens: 800,
         temperature: 0.2,
       });
 
@@ -157,7 +157,7 @@ export class LLMService {
         rawResponse: content,
         processingTime: Date.now() - startTime,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`[ChatGPT] Failed to analyze question:`, error.message);
       throw error; // Re-throw so the error is handled properly
     }
@@ -189,7 +189,7 @@ export class LLMService {
     const startTime = Date.now();
     
     try {
-      const model = gemini.getGenerativeModel({ model: "gemini-1.5-pro" });
+      const model = await gemini.getGenerativeModel({ model: "gemini-1.5-pro" });
       const response = await model.generateContent({
         contents: [{
           role: "user",
@@ -213,7 +213,7 @@ export class LLMService {
         rawResponse: content,
         processingTime: Date.now() - startTime,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error(`[Gemini] Failed to analyze question:`, error.message);
       throw error; // Re-throw so the error is handled properly
     }
