@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
@@ -6,6 +6,46 @@ import { llmService } from "./services/llmService";
 import { metricsService } from "./services/metricsService";
 import { insertQuestionSchema, insertCommentSchema, insertRelevanceVoteSchema, insertAnswerVoteSchema } from "@shared/schema";
 import { z } from "zod";
+
+// In-memory SSE subscriber management
+const sseSubscribers = new Map<string, Set<Response>>();
+const questionStatus = new Map<string, 'processing' | 'complete' | 'error'>();
+
+// SSE utility functions
+function addSSESubscriber(questionId: string, res: Response) {
+  if (!sseSubscribers.has(questionId)) {
+    sseSubscribers.set(questionId, new Set());
+  }
+  sseSubscribers.get(questionId)!.add(res);
+}
+
+function removeSSESubscriber(questionId: string, res: Response) {
+  sseSubscribers.get(questionId)?.delete(res);
+  if (sseSubscribers.get(questionId)?.size === 0) {
+    sseSubscribers.delete(questionId);
+  }
+}
+
+export function broadcastSSEEvent(questionId: string, event: { type: string; payload: any }) {
+  const subscribers = sseSubscribers.get(questionId);
+  if (!subscribers) return;
+  
+  const eventData = `data: ${JSON.stringify(event)}\n\n`;
+  
+  subscribers.forEach(res => {
+    try {
+      res.write(eventData);
+    } catch (error) {
+      console.error('SSE write error:', error);
+      removeSSESubscriber(questionId, res);
+    }
+  });
+}
+
+export function setQuestionStatus(questionId: string, status: 'processing' | 'complete' | 'error') {
+  questionStatus.set(questionId, status);
+  broadcastSSEEvent(questionId, { type: 'status', payload: { status } });
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -33,6 +73,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const question = await storage.createQuestion(questionData);
+
+      // Set initial processing status
+      setQuestionStatus(question.id, 'processing');
 
       // Process with LLMs in background (don't await to return quickly)
       processQuestionWithLLMs(question.id, question.text);
@@ -107,6 +150,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error fetching question details:", error);
       res.status(500).json({ message: "Failed to fetch question details" });
     }
+  });
+
+  // SSE endpoint for real-time question updates
+  app.get('/api/questions/:id/stream', async (req, res) => {
+    const { id } = req.params;
+    
+    // Set SSE headers
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Cache-Control'
+    });
+
+    // Add subscriber
+    addSSESubscriber(id, res);
+    
+    // Send initial status
+    const currentStatus = questionStatus.get(id) || 'processing';
+    res.write(`data: ${JSON.stringify({ 
+      type: 'status', 
+      payload: { status: currentStatus } 
+    })}\n\n`);
+
+    // Send heartbeat every 30 seconds
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(`data: ${JSON.stringify({ type: 'heartbeat', payload: {} })}\n\n`);
+      } catch (error) {
+        clearInterval(heartbeat);
+      }
+    }, 30000);
+
+    // Handle client disconnect
+    req.on('close', () => {
+      clearInterval(heartbeat);
+      removeSSESubscriber(id, res);
+    });
+
+    req.on('end', () => {
+      clearInterval(heartbeat);
+      removeSSESubscriber(id, res);
+    });
   });
 
   // Voting routes (protected)
@@ -295,41 +382,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
-// Background processing function
+// Background processing function with real-time SSE updates
 async function processQuestionWithLLMs(questionId: string, questionText: string) {
   try {
     console.log(`Processing question ${questionId} with LLMs...`);
     
-    const analyses = await llmService.analyzeQuestion(questionText);
-    
-    // Store LLM responses
-    for (const analysis of analyses) {
-      await storage.createLLMResponse({
-        questionId,
-        llmName: analysis.llmName,
-        response: analysis.response,
-        reasoning: analysis.reasoning,
-        confidence: analysis.confidence,
-        rawResponse: analysis.rawResponse,
-        processingTime: analysis.processingTime,
-      });
-    }
-
-    // Calculate and store metrics
-    const metrics = metricsService.calculateMetrics(analyses);
-    await storage.createOrUpdateMetrics({
-      questionId,
-      ...metrics,
+    // Emit processing start event
+    broadcastSSEEvent(questionId, { 
+      type: 'processing_started', 
+      payload: { message: 'Starting LLM analysis...' } 
     });
+
+    // Get all analyses (since individual methods are private)
+    const analyses = await llmService.analyzeQuestion(questionText);
+    const completedAnalyses: any[] = [];
+
+    // Process each completed analysis and emit events to simulate real-time
+    for (const analysis of analyses) {
+      try {
+        broadcastSSEEvent(questionId, { 
+          type: 'llm_processing', 
+          payload: { llmName: analysis.llmName, status: 'processing' } 
+        });
+
+        // Simulate processing delay for UX
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Store individual LLM response
+        await storage.createLLMResponse({
+          questionId,
+          llmName: analysis.llmName,
+          response: analysis.response,
+          reasoning: analysis.reasoning,
+          confidence: analysis.confidence,
+          rawResponse: analysis.rawResponse,
+          processingTime: analysis.processingTime,
+        });
+
+        // Add to completed analyses (NOT back to the original array)
+        completedAnalyses.push(analysis);
+
+        // Emit individual LLM completion event
+        broadcastSSEEvent(questionId, { 
+          type: 'llm_complete', 
+          payload: { 
+            llmName: analysis.llmName,
+            response: analysis.response,
+            confidence: analysis.confidence,
+            processingTime: analysis.processingTime
+          } 
+        });
+
+        // Recalculate and emit updated metrics after each LLM (using completed only)
+        const partialMetrics = metricsService.calculateMetrics(completedAnalyses);
+        await storage.createOrUpdateMetrics({
+          questionId,
+          ...partialMetrics,
+        });
+
+        broadcastSSEEvent(questionId, { 
+          type: 'metrics_update', 
+          payload: partialMetrics 
+        });
+
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        console.error(`LLM ${analysis.llmName} analysis failed:`, errorMessage);
+        broadcastSSEEvent(questionId, { 
+          type: 'llm_error', 
+          payload: { llmName: analysis.llmName, error: errorMessage } 
+        });
+      }
+    }
 
     // Generate and store question embedding for similarity clustering
     await storage.generateAndStoreQuestionEmbedding(questionId, questionText);
 
-    // Mark question as processed
+    // Mark question as processed and emit completion event
     await storage.updateQuestionProcessed(questionId, true);
+    setQuestionStatus(questionId, 'complete');
+    
+    broadcastSSEEvent(questionId, { 
+      type: 'processing_complete', 
+      payload: { 
+        totalResponses: analyses.length,
+        completedAt: new Date().toISOString()
+      } 
+    });
 
     console.log(`Question ${questionId} processed successfully`);
   } catch (error) {
-    console.error(`Error processing question ${questionId}:`, error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    console.error(`Error processing question ${questionId}:`, errorMessage);
+    setQuestionStatus(questionId, 'error');
+    broadcastSSEEvent(questionId, { 
+      type: 'processing_error', 
+      payload: { error: errorMessage } 
+    });
   }
 }
