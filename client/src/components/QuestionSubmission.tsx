@@ -74,9 +74,16 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
       
       // Navigate to the question results page immediately
       if (response?.id) {
+        // Store the ID to avoid closure issues
+        const questionId = response.id;
+        console.log('[Debug] Starting navigation to:', `/question/${questionId}`);
+        
         setTimeout(() => {
-          setLocation(`/question/${response.id}`);
-        }, 1000); // Short delay to show the success toast
+          console.log('[Debug] Executing navigation to:', `/question/${questionId}`);
+          setLocation(`/question/${questionId}`);
+        }, 1500); // Slightly longer delay to ensure toast is visible
+      } else {
+        console.error('[Debug] No ID in response:', response);
       }
     },
     onError: (error: Error) => {
