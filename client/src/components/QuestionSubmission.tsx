@@ -18,7 +18,6 @@ import { Hammer } from "lucide-react";
 const formSchema = z.object({
   text: z.string().min(10, "Question must be at least 10 characters"),
   category: z.string().min(1, "Please select a category"),
-  userStance: z.union([z.enum(["yes", "no"]), z.literal(""), z.undefined()]).optional(),
 });
 
 const categories = [
@@ -53,7 +52,6 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
     defaultValues: {
       text: "",
       category: "",
-      userStance: undefined,
     },
   });
 
@@ -134,77 +132,34 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
               )}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel data-testid="label-category">Category</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-category">
-                          <SelectValue placeholder="Select category..." />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {categories.map((cat) => (
-                          <SelectItem 
-                            key={cat.value} 
-                            value={cat.value}
-                            data-testid={`option-category-${cat.value}`}
-                          >
-                            {cat.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="userStance"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel data-testid="label-stance">What do you think?</FormLabel>
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel data-testid="label-category">Category</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
-                      <div className="flex space-x-4 pt-2">
-                        <div className="flex items-center space-x-2">
-                          <input
-                            type="radio"
-                            id="yes"
-                            name="userStance"
-                            value="yes"
-                            checked={field.value === "yes"}
-                            onChange={(e) => field.onChange(e.target.value)}
-                            className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
-                            data-testid="radio-stance-yes"
-                          />
-                          <Label htmlFor="yes">Yes</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <input
-                            type="radio"
-                            id="no"
-                            name="userStance"
-                            value="no"
-                            checked={field.value === "no"}
-                            onChange={(e) => field.onChange(e.target.value)}
-                            className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
-                            data-testid="radio-stance-no"
-                          />
-                          <Label htmlFor="no">No</Label>
-                        </div>
-                      </div>
+                      <SelectTrigger data-testid="select-category">
+                        <SelectValue placeholder="Select category..." />
+                      </SelectTrigger>
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                    <SelectContent>
+                      {categories.map((cat) => (
+                        <SelectItem 
+                          key={cat.value} 
+                          value={cat.value}
+                          data-testid={`option-category-${cat.value}`}
+                        >
+                          {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <Button 
               type="submit" 
