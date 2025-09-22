@@ -137,13 +137,13 @@ export class LLMService {
     
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5",
+        model: "gpt-4o",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: questionText }
         ],
-        max_completion_tokens: 800,
-        // Note: GPT-5 only supports default temperature of 1
+        max_tokens: 800,
+        temperature: 0.2,
       });
 
       const content = response.choices[0].message.content || "";
@@ -189,17 +189,20 @@ export class LLMService {
     const startTime = Date.now();
     
     try {
-      const response = await gemini.models.generateContent({
-        model: "gemini-2.5-pro",
-        contents: `${SYSTEM_PROMPT}\n\n${questionText}`,
-        config: {
+      const model = gemini.getGenerativeModel({ model: "gemini-1.5-pro" });
+      const response = await model.generateContent({
+        contents: [{
+          role: "user",
+          parts: [{ text: `${SYSTEM_PROMPT}\n\n${questionText}` }]
+        }],
+        generationConfig: {
           maxOutputTokens: 800,
-          temperature: 0.1,
+          temperature: 0.2,
           topP: 0.9,
         },
       });
       
-      const content = response.text || "";
+      const content = response.response.text() || "";
       const parsed = this.parseResponseJSON(content);
 
       return {
