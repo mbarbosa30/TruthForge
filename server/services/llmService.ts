@@ -143,7 +143,6 @@ export class LLMService {
           { role: "user", content: questionText }
         ],
         max_completion_tokens: 800,
-        temperature: 0.2,
       });
 
       const content = response.choices[0].message.content || "";
@@ -189,20 +188,25 @@ export class LLMService {
     const startTime = Date.now();
     
     try {
-      const model = await gemini.getGenerativeModel({ model: "gemini-1.5-pro" });
-      const response = await model.generateContent({
-        contents: [{
-          role: "user",
-          parts: [{ text: `${SYSTEM_PROMPT}\n\n${questionText}` }]
-        }],
-        generationConfig: {
-          maxOutputTokens: 800,
-          temperature: 0.2,
-          topP: 0.9,
+      // Use the correct Gemini API structure
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=' + (process.env.GEMINI_API_KEY || ''), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: `${SYSTEM_PROMPT}\n\n${questionText}` }]
+          }],
+          generationConfig: {
+            maxOutputTokens: 800,
+            temperature: 0.2,
+          },
+        }),
       });
-      
-      const content = response.response.text() || "";
+
+      const data = await response.json();
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const parsed = this.parseResponseJSON(content);
 
       return {
