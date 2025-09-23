@@ -166,6 +166,11 @@ export const SEO_CONFIGS = {
     description: "Compare the performance and accuracy of leading AI language models including ChatGPT, Claude, Gemini, Perplexity, and Grok across various truth-seeking metrics.",
     keywords: DEFAULT_KEYWORDS + ", AI benchmarks, model comparison, performance metrics"
   },
+  ABOUT: {
+    title: "About TruthForge",
+    description: "Learn about TruthForge's mission to create a neutral arena for uncovering truths through AI debates. Discover how we combat disinformation and promote fact-based insights.",
+    keywords: DEFAULT_KEYWORDS + ", about us, mission, truth-seeking platform, AI debates, bias detection"
+  },
   NOT_FOUND: {
     title: "Page Not Found",
     description: "The page you're looking for doesn't exist. Return to TruthForge Lite to explore AI-powered truth-seeking debates.",

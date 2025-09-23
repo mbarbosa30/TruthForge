@@ -7,7 +7,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import { Search, BarChart3, User, LogOut } from "lucide-react";
+import { Search, BarChart3, User, LogOut, Info } from "lucide-react";
 import { Link } from "wouter";
 
 interface HeaderProps {
@@ -68,6 +68,16 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
               <Search className="h-4 w-4 text-muted-foreground" />
             </Button>
           )}
+          
+          <Link href="/about" data-testid="link-about">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              data-testid="button-about"
+            >
+              <Info className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </Link>
           
           <Link href="/benchmarks" data-testid="link-benchmarks">
             <Button 
