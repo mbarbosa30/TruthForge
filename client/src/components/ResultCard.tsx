@@ -210,7 +210,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
 
   // Use passed-in question data if available (from Question page), otherwise use fetched data
   const data = question.llm_responses ? question : questionData;
-  if (!data || !data.question) {
+  if (!data || (!data.question && !data.text)) {
     return (
       <Card data-testid={`card-question-loading-${question.id}`}>
         <CardContent className="p-6">
@@ -230,13 +230,13 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
         <div className="flex items-start justify-between mb-4">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-foreground mb-1 break-words" data-testid={`text-question-full-${question.id}`}>
-              {data.question.text}
+              {data.question?.text || data.text}
             </h3>
             <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-              <Badge className={`${getCategoryColor(data.question.category)} text-xs font-medium`}>
-                {data.question.category}
+              <Badge className={`${getCategoryColor(data.question?.category || data.category)} text-xs font-medium`}>
+                {data.question?.category || data.category}
               </Badge>
-              <span>{data.question.createdAt ? (() => { try { const date = new Date(data.question.createdAt); return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true }); } catch { return 'Just now'; } })() : 'Just now'}</span>
+              <span>{(data.question?.createdAt || data.createdAt) ? (() => { try { const date = new Date(data.question?.createdAt || data.createdAt); return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true }); } catch { return 'Just now'; } })() : 'Just now'}</span>
             </div>
           </div>
         </div>
