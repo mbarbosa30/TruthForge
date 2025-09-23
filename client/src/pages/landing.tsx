@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import QuestionSubmission from "@/components/QuestionSubmission";
 import ResultCard from "@/components/ResultCard";
 import HistoricalFeed from "@/components/HistoricalFeed";
@@ -61,6 +62,8 @@ export default function Landing() {
         onClose={() => setShowAuthModal(false)}
         data-testid="auth-modal"
       />
+      
+      <Footer />
     </div>
   );
 }
