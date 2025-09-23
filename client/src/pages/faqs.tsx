@@ -11,8 +11,8 @@ import SEOHead from "@/components/SEOHead";
 const faqData = {
   "General Questions": [
     {
-      question: "What is TruthForge Lite?",
-      answer: "TruthForge Lite is a mobile-friendly web app where anyone can ask Yes/No questions (e.g., \"Is climate change human-caused?\") and get quick, fact-based debates from five top AI models (ChatGPT, Grok, Gemini, Perplexity, Claude). Each answer comes with metrics like consensus and bias awareness to show how trustworthy it is. You can also vote, comment, and explore a history of questions to join a community seeking truth over division."
+      question: "What is TruthForge?",
+      answer: "TruthForge is a mobile-friendly web app where anyone can ask Yes/No questions (e.g., \"Is climate change human-caused?\") and get quick, fact-based debates from five top AI models (ChatGPT, Grok, Gemini, Perplexity, Claude). Each answer comes with metrics like consensus and bias awareness to show how trustworthy it is. You can also vote, comment, and explore a history of questions to join a community seeking truth over division."
     },
     {
       question: "Why does TruthForge exist?",
@@ -113,7 +113,7 @@ const faqData = {
 
 const seoConfig = {
   title: "Frequently Asked Questions",
-  description: "Get answers to common questions about TruthForge Lite - how to submit questions, understand AI metrics, participate in discussions, and more. Find everything you need to know about our truth-seeking platform.",
+  description: "Get answers to common questions about TruthForge - how to submit questions, understand AI metrics, participate in discussions, and more. Find everything you need to know about our truth-seeking platform.",
   keywords: "TruthForge FAQ, frequently asked questions, AI debate help, truth-seeking guide, platform help, how to use TruthForge"
 };
 
@@ -157,7 +157,7 @@ export default function FAQs() {
               Frequently Asked Questions
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Welcome to the TruthForge Lite FAQ! Here, we answer your questions about how our app works, 
+              Welcome to the TruthForge FAQ! Here, we answer your questions about how our app works, 
               why it matters, and what's coming next. TruthForge is your tool for cutting through disinformation 
               and finding clarity with AI debates and community insights.
             </p>

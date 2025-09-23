@@ -1,8 +1,8 @@
-# TruthForge Lite
+# TruthForge
 
 ## Overview
 
-TruthForge Lite is a truth-seeking mobile web application where users submit yes/no questions and receive AI-powered debates from multiple Large Language Models (LLMs). The app aggregates responses from ChatGPT, Claude, Gemini, Perplexity, and Grok to provide comprehensive analysis with truth-focused metrics that prioritize factual accuracy over opinions or media bias.
+TruthForge is a truth-seeking mobile web application where users submit yes/no questions and receive AI-powered debates from multiple Large Language Models (LLMs). The app aggregates responses from ChatGPT, Claude, Gemini, Perplexity, and Grok to provide comprehensive analysis with truth-focused metrics that prioritize factual accuracy over opinions or media bias.
 
 The application features a single-page scrolling layout optimized for mobile devices, with guest access for question submission and login-gated access for full debate results and community features. Users can explore historical questions, vote on relevance, and participate in discussions through a commenting system.
 

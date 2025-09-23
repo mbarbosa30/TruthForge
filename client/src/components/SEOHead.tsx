@@ -11,11 +11,11 @@ interface SEOHeadProps {
   robots?: string;
 }
 
-const DEFAULT_TITLE = "TruthForge Lite";
+const DEFAULT_TITLE = "TruthForge";
 const DEFAULT_DESCRIPTION = "Submit yes/no questions and get AI-powered truth-seeking analysis from ChatGPT, Claude, Gemini, Perplexity, and Grok. Discover comprehensive truth metrics with bias detection, confidence scoring, and community insights.";
 const DEFAULT_KEYWORDS = "AI debate, truth seeking, fact checking, LLM analysis, ChatGPT, Claude, Gemini, artificial intelligence, bias detection, truth metrics";
 const DEFAULT_OG_IMAGE = "/og-image.png"; // Will be generated
-const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://truthforge-lite.replit.app';
+const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://truthforge.replit.app';
 
 export default function SEOHead({
   title,
@@ -82,8 +82,8 @@ export default function SEOHead({
     updateMeta('og:image', fullOgImage, true);
     updateMeta('og:image:width', '1200', true);
     updateMeta('og:image:height', '630', true);
-    updateMeta('og:image:alt', `${title} - TruthForge Lite`, true);
-    updateMeta('og:site_name', 'TruthForge Lite', true);
+    updateMeta('og:image:alt', `${title} - TruthForge`, true);
+    updateMeta('og:site_name', 'TruthForge', true);
     updateMeta('og:locale', 'en_US', true);
 
     // Twitter Card meta tags
@@ -91,7 +91,7 @@ export default function SEOHead({
     updateMeta('twitter:title', fullTitle);
     updateMeta('twitter:description', description);
     updateMeta('twitter:image', fullOgImage);
-    updateMeta('twitter:image:alt', `${title} - TruthForge Lite`);
+    updateMeta('twitter:image:alt', `${title} - TruthForge`);
     updateMeta('twitter:site', '@TruthForge');
     updateMeta('twitter:creator', '@TruthForge');
 
@@ -114,7 +114,7 @@ export default function SEOHead({
       const structuredData = {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "TruthForge Lite",
+        "name": "TruthForge",
         "description": DEFAULT_DESCRIPTION,
         "url": SITE_URL,
         "applicationCategory": "UtilityApplication",
@@ -173,7 +173,7 @@ export const SEO_CONFIGS = {
   },
   NOT_FOUND: {
     title: "Page Not Found",
-    description: "The page you're looking for doesn't exist. Return to TruthForge Lite to explore AI-powered truth-seeking debates.",
+    description: "The page you're looking for doesn't exist. Return to TruthForge to explore AI-powered truth-seeking debates.",
     keywords: DEFAULT_KEYWORDS,
     robots: "noindex, nofollow"
   }
