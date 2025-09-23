@@ -191,7 +191,7 @@ export default function Benchmarks() {
             <h1 data-testid="text-title">
               AI Benchmarks
             </h1>
-            <p className="text-muted max-w-3xl mx-auto">
+            <p className="text-muted-foreground max-w-3xl mx-auto">
               Performance comparison across truth-seeking metrics. See which AI models excel at finding consensus, 
               avoiding bias, and providing reliable analysis based on community questions.
             </p>
@@ -210,7 +210,7 @@ export default function Benchmarks() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted">
+            <p className="text-muted-foreground">
               Comprehensive evaluation of AI models based on community questions, emphasizing 
               first-principles analysis to combat division and propaganda. Metrics weighted for 
               reliability over consensus.
@@ -572,7 +572,7 @@ export default function Benchmarks() {
                     <h4 className="font-medium mb-2 capitalize">
                       {metric === 'biasAwareness' ? 'Bias Awareness' : metric}
                     </h4>
-                    <p className="text-xs text-muted mb-3">{description}</p>
+                    <p className="text-xs text-muted-foreground mb-3">{description}</p>
                     <div className="space-y-2">
                       {benchmarkData.slice(0, 3).map((llm) => {
                         const config = LLM_CONFIG[llm.llmName as keyof typeof LLM_CONFIG];
@@ -601,7 +601,7 @@ export default function Benchmarks() {
         {/* Data Source */}
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted text-center">
+            <p className="text-sm text-muted-foreground text-center">
               Data aggregated from community questions. Weighted scoring: 40% Reliability + 30% Bias Awareness + 20% Consensus + 10% Others.
             </p>
           </CardContent>

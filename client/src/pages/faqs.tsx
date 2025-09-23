@@ -202,7 +202,7 @@ export default function FAQs() {
           <Card className="text-center p-8" data-testid="contact-section">
             <div className="space-y-6">
               <h2>Still have questions?</h2>
-              <p className="text-muted">
+              <p className="text-muted-foreground">
                 Submit one in the app under "Other" category or reach out on X. Let's forge truth together!
               </p>
               <Button 
