@@ -142,10 +142,8 @@ export default function HistoricalFeed({
   };
 
   const handleQuestionClick = (question: any) => {
-    if (!isAuthenticated && onLoginRequired) {
-      onLoginRequired();
-    }
-    // In a real app, this would navigate to question detail or expand inline
+    // Navigate to question detail page regardless of authentication status
+    window.location.href = `/question/${question.id}`;
   };
 
   const getRelevanceScore = (question: any) => {
