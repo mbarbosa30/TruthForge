@@ -102,12 +102,12 @@ export default function HistoricalFeed({
 
   // Fetch question metrics from API
   const questionIds = questions.map(q => q.id);
-  const { data: questionMetrics = {} } = useQuery({
+  const { data: questionMetrics = {} } = useQuery<Record<string, any>>({
     queryKey: ['/api/questions/metrics', questionIds],
-    queryFn: () => apiRequest('/api/questions/metrics', {
-      method: 'POST',
-      body: { questionIds }
-    }),
+    queryFn: async () => {
+      const response = await apiRequest('POST', '/api/questions/metrics', { questionIds });
+      return await response.json();
+    },
     enabled: questionIds.length > 0,
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
