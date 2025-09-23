@@ -23,10 +23,10 @@ export default function Question() {
     retry: false,
   });
 
-  // Enable SSE for real-time updates
+  // Enable SSE for real-time updates - start immediately when we have questionId
   const { connectionStatus } = useSSE({
     questionId: params?.id || '',
-    enabled: !!params?.id && !!question,
+    enabled: !!params?.id,
     onEvent: (event: any) => {
       // Track processing events for UI feedback
       if (event.type === 'llm_processing') {
@@ -95,7 +95,7 @@ export default function Question() {
 
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="question-page">
-      <SEOHead {...SEO_CONFIGS.QUESTION(question?.question?.text || "Question Details")} />
+      <SEOHead {...SEO_CONFIGS.QUESTION((question as any)?.question?.text || "Question Details")} />
       <Header />
       
       <main className="max-w-4xl mx-auto px-4 py-6">
@@ -149,7 +149,7 @@ export default function Question() {
         <ResultCard 
           question={question}
           isGuest={!isAuthenticated}
-          data-testid={`result-card-${question.question?.id || 'unknown'}`}
+          data-testid={`result-card-${(question as any)?.question?.id || 'unknown'}`}
         />
       </main>
     </div>

@@ -146,7 +146,9 @@ export class LLMService {
       });
 
       const content = response.choices[0].message.content || "";
+      console.log(`[ChatGPT] Raw response:`, content);
       const parsed = this.parseResponseJSON(content);
+      console.log(`[ChatGPT] Parsed result:`, { response: parsed.response, confidence: parsed.confidence, reasoningLength: parsed.reasoning.length });
 
       return {
         llmName: 'chatgpt',
@@ -266,23 +268,18 @@ export class LLMService {
   }
 
   private sanitizeText(text: string): string {
+    if (!text) return '';
+    
     return text
       // Normalize Unicode
       .normalize('NFC')
-      // Remove markdown formatting
+      // Remove code blocks only (preserve inline formatting)
       .replace(/```[\s\S]*?```/g, '')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/\*([^*]+)\*/g, '$1')
-      .replace(/~~([^~]+)~~/g, '$1')
-      // Remove citations and brackets
+      // Remove only numeric citations (preserve parenthetical content)
       .replace(/\[\d+\]/g, '')
-      .replace(/\([^)]*\)/g, '')
-      // Remove emojis and special chars
-      .replace(/[\u1F600-\u1F64F]|[\u1F300-\u1F5FF]|[\u1F680-\u1F6FF]|[\u1F1E0-\u1F1FF]|[\u2600-\u26FF]|[\u2700-\u27BF]/g, '')
-      // Remove non-printable characters
-      .replace(/[\x00-\x1F\x7F-\x9F]/g, '')
-      // Collapse whitespace
+      // Remove non-printable control characters only
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+      // Collapse multiple whitespace to single space
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -311,7 +308,7 @@ export class LLMService {
         const parsed = JSON.parse(jsonStr);
         
         response = (parsed.answer === 'yes' || parsed.answer === 'no') ? parsed.answer : 'no';
-        reasoning = parsed.reasoning || 'Analysis completed based on available evidence.';
+        reasoning = this.sanitizeText(parsed.reasoning) || this.sanitizeText(content) || 'Detailed analysis provided based on available evidence and logical reasoning.';
         confidence = (parsed.confidence === 'high' || parsed.confidence === 'medium' || parsed.confidence === 'low') ? parsed.confidence : 'medium';
         
         // Validate reasoning length
