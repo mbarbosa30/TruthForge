@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Activity, TrendingUp, BarChart3, Zap } from "lucide-react";
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 import {
   BarChart,
@@ -90,6 +92,7 @@ const metricDescriptions = {
 };
 
 export default function Benchmarks() {
+  const [, setLocation] = useLocation();
   const { data: benchmarks, isLoading: benchmarksLoading, error } = useQuery<BenchmarkData[]>({
     queryKey: ['/api/benchmarks'],
     retry: false,
@@ -169,27 +172,36 @@ export default function Benchmarks() {
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="benchmarks-page">
       <SEOHead {...SEO_CONFIGS.BENCHMARKS} />
-      {/* Header */}
-      <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border z-10">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Link href="/" data-testid="link-back-home">
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back
-                </Button>
-              </Link>
-              <h1 className="text-2xl font-bold text-foreground">
-                LLM Benchmarks
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Header />
+      
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <Button 
+          variant="ghost" 
+          onClick={() => setLocation('/')}
+          className="mb-6"
+          data-testid="button-back"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Home
+        </Button>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8">
-        {/* Overview */}
+        <div className="space-y-12">
+          {/* Hero Section */}
+          <div className="text-center space-y-6">
+            <h1 data-testid="text-title">
+              AI Benchmarks
+            </h1>
+            <p className="text-muted max-w-3xl mx-auto">
+              Performance comparison across truth-seeking metrics. See which AI models excel at finding consensus, 
+              avoiding bias, and providing reliable analysis based on community questions.
+            </p>
+            <Badge variant="secondary" className="inline-flex">
+              <BarChart3 className="h-4 w-4 mr-2" />
+              Live Data
+            </Badge>
+          </div>
+
+          {/* Overview */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
@@ -198,7 +210,7 @@ export default function Benchmarks() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">
+            <p className="text-muted">
               Comprehensive evaluation of AI models based on community questions, emphasizing 
               first-principles analysis to combat division and propaganda. Metrics weighted for 
               reliability over consensus.
@@ -557,10 +569,10 @@ export default function Benchmarks() {
               {Object.entries(metricDescriptions).map(([metric, description]) => (
                 <Card key={metric} className="border border-border">
                   <CardContent className="p-4">
-                    <h4 className="font-medium text-foreground mb-2 capitalize">
+                    <h4 className="font-medium mb-2 capitalize">
                       {metric === 'biasAwareness' ? 'Bias Awareness' : metric}
                     </h4>
-                    <p className="text-xs text-muted-foreground mb-3">{description}</p>
+                    <p className="text-xs text-muted mb-3">{description}</p>
                     <div className="space-y-2">
                       {benchmarkData.slice(0, 3).map((llm) => {
                         const config = LLM_CONFIG[llm.llmName as keyof typeof LLM_CONFIG];
@@ -589,12 +601,15 @@ export default function Benchmarks() {
         {/* Data Source */}
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground text-center">
+            <p className="text-sm text-muted text-center">
               Data aggregated from community questions. Weighted scoring: 40% Reliability + 30% Bias Awareness + 20% Consensus + 10% Others.
             </p>
           </CardContent>
         </Card>
+        </div>
       </main>
+      
+      <Footer />
     </div>
   );
 }
