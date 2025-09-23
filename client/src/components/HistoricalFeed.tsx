@@ -183,13 +183,13 @@ export default function HistoricalFeed({
 
   return (
     <section className="space-y-6" data-testid="historical-feed">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 className="text-xl font-bold text-foreground" data-testid="text-feed-title">
           Question Feed
         </h2>
         <div className="flex items-center space-x-2">
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="w-40" data-testid="select-sort">
+            <SelectTrigger className="w-32 sm:w-40" data-testid="select-sort">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -206,7 +206,7 @@ export default function HistoricalFeed({
           </Select>
           
           <Select value={filterCategory} onValueChange={setFilterCategory}>
-            <SelectTrigger className="w-40" data-testid="select-filter">
+            <SelectTrigger className="w-32 sm:w-40" data-testid="select-filter">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

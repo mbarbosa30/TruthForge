@@ -34,7 +34,7 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
     <div className="space-y-3 mb-4" data-testid="metrics-display">
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="group cursor-pointer" data-testid="metric-consensus">
+          <div className="group cursor-pointer py-3" data-testid="metric-consensus">
             <div className="flex justify-between items-center mb-1">
               <div className="text-sm font-medium text-foreground">Consensus</div>
               <div className="text-sm text-muted-foreground">{formatPercent(metrics.consensusPercent)}%</div>
@@ -52,7 +52,7 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="group cursor-pointer" data-testid="metric-confidence">
+          <div className="group cursor-pointer py-3" data-testid="metric-confidence">
             <div className="flex justify-between items-center mb-1">
               <div className="text-sm font-medium text-foreground">Confidence</div>
               <div className="text-sm text-muted-foreground">{formatPercent(metrics.confidencePercent)}%</div>
@@ -70,7 +70,7 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="group cursor-pointer" data-testid="metric-bias-awareness">
+          <div className="group cursor-pointer py-3" data-testid="metric-bias-awareness">
             <div className="flex justify-between items-center mb-1">
               <div className="text-sm font-medium text-foreground">Bias Aware</div>
               <div className="text-sm text-muted-foreground">{formatPercent(metrics.biasAwarenessPercent)}%</div>
@@ -88,7 +88,7 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="group cursor-pointer" data-testid="metric-reliability">
+          <div className="group cursor-pointer py-3" data-testid="metric-reliability">
             <div className="flex justify-between items-center mb-1">
               <div className="text-sm font-medium text-foreground">Reliability</div>
               <div className="text-sm text-muted-foreground">{formatPercent(metrics.reliabilityPercent)}%</div>
@@ -106,7 +106,7 @@ export default function MetricsDisplay({ metrics }: MetricsDisplayProps) {
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className="group cursor-pointer" data-testid="metric-clarity">
+          <div className="group cursor-pointer py-3" data-testid="metric-clarity">
             <div className="flex justify-between items-center mb-1">
               <div className="text-sm font-medium text-foreground">Clarity</div>
               <div className="text-sm text-muted-foreground">{formatPercent(metrics.clarityPercent)}%</div>
