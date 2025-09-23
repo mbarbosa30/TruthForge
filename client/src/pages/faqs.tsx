@@ -216,6 +216,8 @@ export default function FAQs() {
           </Card>
         </div>
       </main>
+      
+      <Footer />
     </div>
   );
 }
