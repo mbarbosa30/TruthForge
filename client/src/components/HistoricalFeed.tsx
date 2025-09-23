@@ -158,7 +158,7 @@ export default function HistoricalFeed({
 
   const getConsensusScore = (question: any) => {
     const metrics = questionMetrics[question.id];
-    return metrics?.consensusPercent ?? 0;
+    return metrics?.consensusScore ?? 0;
   };
 
   if (isLoading) {
