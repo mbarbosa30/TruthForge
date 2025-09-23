@@ -9,13 +9,14 @@ interface SEOHeadProps {
   canonical?: string;
   twitterCard?: 'summary' | 'summary_large_image';
   robots?: string;
+  author?: string;
 }
 
 const DEFAULT_TITLE = "TruthForge";
 const DEFAULT_DESCRIPTION = "Submit yes/no questions and get AI-powered truth-seeking analysis from ChatGPT, Claude, Gemini, Perplexity, and Grok. Discover comprehensive truth metrics with bias detection, confidence scoring, and community insights.";
 const DEFAULT_KEYWORDS = "AI debate, truth seeking, fact checking, LLM analysis, ChatGPT, Claude, Gemini, artificial intelligence, bias detection, truth metrics";
-const DEFAULT_OG_IMAGE = "/og-image.png"; // Will be generated
-const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://truthforge.replit.app';
+const DEFAULT_OG_IMAGE = "/og-image.png"; // Static OG image
+const SITE_URL = typeof window !== 'undefined' ? window.location.origin : (import.meta.env.VITE_SITE_URL || 'https://truthforge.replit.app');
 
 export default function SEOHead({
   title,
@@ -25,11 +26,11 @@ export default function SEOHead({
   ogType = 'website',
   canonical,
   twitterCard = 'summary_large_image',
-  robots = 'index, follow'
+  robots = 'index, follow',
+  author = 'TruthForge'
 }: SEOHeadProps) {
   
   const fullTitle = title === DEFAULT_TITLE ? title : `${title} | ${DEFAULT_TITLE}`;
-  // Clean canonical URL by removing query strings and fragments
   const cleanUrl = typeof window !== 'undefined' ? 
     `${window.location.origin}${window.location.pathname}` : SITE_URL;
   const canonicalUrl = canonical || cleanUrl;
@@ -39,27 +40,22 @@ export default function SEOHead({
     // Update document title
     document.title = fullTitle;
 
-    // Update or create meta tags
-    const updateMeta = (name: string, content: string, property?: string) => {
-      const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
+    // Helper to update meta tags
+    const setMeta = (property: string, content: string, isProperty = false) => {
+      const selector = isProperty ? `meta[property="${property}"]` : `meta[name="${property}"]`;
       let meta = document.querySelector(selector) as HTMLMetaElement;
       
       if (!meta) {
         meta = document.createElement('meta');
-        if (property) {
-          meta.setAttribute('property', name);
-        } else {
-          meta.setAttribute('name', name);
-        }
+        meta.setAttribute(isProperty ? 'property' : 'name', property);
         document.head.appendChild(meta);
       }
       meta.setAttribute('content', content);
     };
 
-    // Update or create link tags
-    const updateLink = (rel: string, href: string) => {
+    // Helper to update link tags
+    const setLink = (rel: string, href: string) => {
       let link = document.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement;
-      
       if (!link) {
         link = document.createElement('link');
         link.setAttribute('rel', rel);
@@ -69,43 +65,55 @@ export default function SEOHead({
     };
 
     // Basic SEO meta tags
-    updateMeta('description', description);
-    updateMeta('keywords', keywords);
-    updateMeta('author', 'TruthForge');
-    updateMeta('robots', robots);
+    setMeta('description', description);
+    setMeta('keywords', keywords);
+    setMeta('author', author);
+    setMeta('robots', robots);
+    setMeta('viewport', 'width=device-width, initial-scale=1');
     
-    // Open Graph meta tags
-    updateMeta('og:title', fullTitle, true);
-    updateMeta('og:description', description, true);
-    updateMeta('og:type', ogType, true);
-    updateMeta('og:url', canonicalUrl, true);
-    updateMeta('og:image', fullOgImage, true);
-    updateMeta('og:image:width', '1200', true);
-    updateMeta('og:image:height', '630', true);
-    updateMeta('og:image:alt', `${title} - TruthForge`, true);
-    updateMeta('og:site_name', 'TruthForge', true);
-    updateMeta('og:locale', 'en_US', true);
+    // Open Graph (Facebook, LinkedIn, etc.)
+    setMeta('og:title', fullTitle, true);
+    setMeta('og:description', description, true);
+    setMeta('og:type', ogType, true);
+    setMeta('og:url', canonicalUrl, true);
+    setMeta('og:image', fullOgImage, true);
+    setMeta('og:image:width', '1200', true);
+    setMeta('og:image:height', '630', true);
+    setMeta('og:image:alt', `${title} - AI-powered truth analysis`, true);
+    setMeta('og:site_name', 'TruthForge', true);
+    setMeta('og:locale', 'en_US', true);
 
-    // Twitter Card meta tags
-    updateMeta('twitter:card', twitterCard);
-    updateMeta('twitter:title', fullTitle);
-    updateMeta('twitter:description', description);
-    updateMeta('twitter:image', fullOgImage);
-    updateMeta('twitter:image:alt', `${title} - TruthForge`);
-    updateMeta('twitter:site', '@TruthForge');
-    updateMeta('twitter:creator', '@TruthForge');
+    // Twitter Card
+    setMeta('twitter:card', twitterCard);
+    setMeta('twitter:site', '@TruthForge');
+    setMeta('twitter:creator', '@TruthForge');
+    setMeta('twitter:title', fullTitle);
+    setMeta('twitter:description', description);
+    setMeta('twitter:image', fullOgImage);
+    setMeta('twitter:image:alt', `${title} - TruthForge`);
+
+    // Mobile & PWA
+    setMeta('theme-color', '#2563eb');
+    setMeta('apple-mobile-web-app-capable', 'yes');
+    setMeta('apple-mobile-web-app-status-bar-style', 'default');
+    setMeta('apple-mobile-web-app-title', 'TruthForge');
+    setMeta('application-name', 'TruthForge');
+    setMeta('msapplication-TileColor', '#2563eb');
+
+    // Additional social platforms
+    setMeta('pinterest-rich-pin', 'true');
+    setMeta('linkedin:owner', 'TruthForge');
 
     // Canonical URL
-    updateLink('canonical', canonicalUrl);
-
-    // Additional mobile and web app meta tags
-    updateMeta('theme-color', '#2563eb');
-    updateMeta('apple-mobile-web-app-capable', 'yes');
-    updateMeta('apple-mobile-web-app-status-bar-style', 'default');
-    updateMeta('apple-mobile-web-app-title', 'TruthForge');
+    setLink('canonical', canonicalUrl);
     
-    // Structured data for search engines
+    // Favicons and icons
+    setLink('icon', '/favicon.ico');
+    setLink('apple-touch-icon', '/apple-touch-icon.png');
+
+    // Structured Data (JSON-LD)
     const updateStructuredData = () => {
+      // Remove existing structured data
       const existingScript = document.querySelector('script[type="application/ld+json"]');
       if (existingScript) {
         existingScript.remove();
@@ -119,15 +127,25 @@ export default function SEOHead({
         "url": SITE_URL,
         "applicationCategory": "UtilityApplication",
         "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
         },
         "creator": {
           "@type": "Organization",
-          "name": "TruthForge"
-        }
+          "name": "TruthForge",
+          "url": SITE_URL
+        },
+        "featureList": [
+          "AI-powered question analysis",
+          "Multiple LLM comparison",
+          "Truth-seeking metrics",
+          "Community voting",
+          "Bias detection"
+        ]
       };
 
       const script = document.createElement('script');
@@ -138,42 +156,53 @@ export default function SEOHead({
 
     updateStructuredData();
 
-  }, [fullTitle, description, keywords, canonicalUrl, fullOgImage, ogType, twitterCard]);
+  }, [fullTitle, description, keywords, canonicalUrl, fullOgImage, ogType, twitterCard, robots, author]);
 
-  return null; // This component doesn't render anything visible
+  return null;
 }
 
-// Export common SEO configurations
+// SEO Configuration Presets
 export const SEO_CONFIGS = {
   LANDING: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     keywords: DEFAULT_KEYWORDS + ", question submission, AI analysis, truth discovery"
   },
+  
   HOME: {
-    title: "Truth-Seeking AI Debates",
-    description: "Explore comprehensive AI analysis from multiple leading language models. Submit questions and discover truth through advanced metrics and community insights.",
+    title: "AI Truth-Seeking Debates",
+    description: "Explore comprehensive AI analysis from ChatGPT, Claude, Gemini, Perplexity, and Grok. Submit questions and discover truth through advanced metrics and community insights.",
     keywords: DEFAULT_KEYWORDS + ", AI community, question feed, truth metrics"
   },
+  
   QUESTION: (questionText: string) => ({
-    title: `"${questionText.slice(0, 60)}${questionText.length > 60 ? '...' : ''}"`,
-    description: `Get comprehensive AI analysis on "${questionText}" from ChatGPT, Claude, Gemini, Perplexity, and Grok. See truth-seeking metrics, bias detection, and community discussion.`,
+    title: `"${questionText.slice(0, 50)}${questionText.length > 50 ? '...' : ''}"`,
+    description: `Get comprehensive AI analysis on "${questionText}" from 5 leading AI models. See truth-seeking metrics, bias detection, and community discussion.`,
     keywords: DEFAULT_KEYWORDS + ", question analysis, AI responses, truth debate",
     ogType: 'article'
   }),
+  
   BENCHMARKS: {
     title: "AI Model Benchmarks & Performance",
-    description: "Compare the performance and accuracy of leading AI language models including ChatGPT, Claude, Gemini, Perplexity, and Grok across various truth-seeking metrics.",
+    description: "Compare ChatGPT, Claude, Gemini, Perplexity, and Grok across truth-seeking metrics. See which AI models excel at factual analysis and bias detection.",
     keywords: DEFAULT_KEYWORDS + ", AI benchmarks, model comparison, performance metrics"
   },
+  
   ABOUT: {
     title: "About TruthForge",
-    description: "Learn about TruthForge's mission to create a neutral arena for uncovering truths through AI debates. Discover how we combat disinformation and promote fact-based insights.",
-    keywords: DEFAULT_KEYWORDS + ", about us, mission, truth-seeking platform, AI debates, bias detection"
+    description: "Learn about TruthForge's mission to combat disinformation through AI-powered truth analysis. Discover how we create neutral, fact-based insights from multiple AI models.",
+    keywords: DEFAULT_KEYWORDS + ", about us, mission, truth-seeking platform, disinformation, fact checking"
   },
+  
+  FAQS: {
+    title: "Frequently Asked Questions",
+    description: "Get answers about TruthForge - how to submit questions, understand AI metrics, participate in discussions, and explore our truth-seeking platform.",
+    keywords: DEFAULT_KEYWORDS + ", FAQ, help, questions, how to use, AI metrics"
+  },
+  
   NOT_FOUND: {
     title: "Page Not Found",
-    description: "The page you're looking for doesn't exist. Return to TruthForge to explore AI-powered truth-seeking debates.",
+    description: "The page you're looking for doesn't exist. Return to TruthForge to explore AI-powered truth-seeking debates and analysis.",
     keywords: DEFAULT_KEYWORDS,
     robots: "noindex, nofollow"
   }
