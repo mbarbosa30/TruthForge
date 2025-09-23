@@ -380,12 +380,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Example questions for demo
   app.get('/api/example-questions', async (req, res) => {
     const examples = [
-      { text: "Is climate change human-caused?", category: "environment" },
-      { text: "Did the moon landing happen?", category: "science" },
-      { text: "Is universal basic income viable?", category: "economy" },
-      { text: "Should AI be regulated?", category: "technology" },
-      { text: "Is water wet?", category: "science" },
-      { text: "Does quantum computing threaten current encryption?", category: "technology" },
+      // Science
+      { text: "Has quantum entanglement been experimentally proven to enable instantaneous information transfer?", category: "science" },
+      { text: "Have all fundamental particles predicted by the Standard Model been discovered?", category: "science" },
+      { text: "Is there empirical evidence supporting the existence of parallel universes?", category: "science" },
+      { text: "Has silicon-based life been observed in any natural environment on Earth?", category: "science" },
+      { text: "Does current gravitational theory require the existence of dark matter to explain galactic rotation?", category: "science" },
+      
+      // Politics
+      { text: "Has mandatory voting been implemented in any democratic country as of 2025?", category: "politics" },
+      { text: "Has globalization led to a net decrease in global poverty rates since 2000?", category: "politics" },
+      { text: "Have AI-generated deepfakes been used to influence a major election outcome by 2025?", category: "politics" },
+      { text: "Has any country fully eliminated its national borders as of 2025?", category: "politics" },
+      { text: "Has universal basic income been tested in a nationwide program in any country?", category: "politics" },
+      
+      // History
+      { text: "Did archaeological evidence confirm the existence of a physical Trojan Horse in ancient Troy?", category: "history" },
+      { text: "Did ancient Egyptian civilizations use electricity for lighting in pyramids?", category: "history" },
+      { text: "Was William Shakespeare the sole author of the play Hamlet based on historical records?", category: "history" },
+      { text: "Was the Black Death caused exclusively by the Yersinia pestis bacterium?", category: "history" },
+      { text: "Has the butterfly effect been demonstrated in a controlled historical simulation?", category: "history" },
+      
+      // Technology
+      { text: "Have quantum computers broken RSA encryption in a public demonstration by 2025?", category: "technology" },
+      { text: "Has artificial general intelligence been achieved in any lab setting as of 2025?", category: "technology" },
+      { text: "Has any robot passed the Turing Test with 100% human indistinguishability?", category: "technology" },
+      { text: "Has blockchain technology been used to process a majority of global financial transactions?", category: "technology" },
+      { text: "Has social media usage been causally linked to increased rates of clinical depression in studies?", category: "technology" },
+      
+      // Health
+      { text: "Has intermittent fasting been proven to extend human lifespan in randomized controlled trials?", category: "health" },
+      { text: "Have psychedelics been approved by the FDA for treating depression as of 2025?", category: "health" },
+      { text: "Has CRISPR technology been used to edit human embryos for heritable traits in clinical practice?", category: "health" },
+      { text: "Has a human consciousness been successfully uploaded to a digital system?", category: "health" },
+      { text: "Has a fully plant-based diet been shown to eliminate heart disease risk in long-term studies?", category: "health" },
+      
+      // Economy
+      { text: "Has cryptocurrency become legal tender in more than 10 countries as of 2025?", category: "economy" },
+      { text: "Has AI automation resulted in a net loss of jobs in the manufacturing sector since 2020?", category: "economy" },
+      { text: "Has any government implemented a tax on automated labor as of 2025?", category: "economy" },
+      { text: "Has global economic growth continued annually without interruption since 1950?", category: "economy" },
+      { text: "Has capitalism been the primary economic system in over 80% of countries since 1990?", category: "economy" },
+      
+      // Environment
+      { text: "Has geoengineering been deployed on a global scale to mitigate climate change as of 2025?", category: "environment" },
+      { text: "Has urban rewilding led to measurable increases in local biodiversity in major cities?", category: "environment" },
+      { text: "Have electric vehicles achieved 50% market share in new car sales worldwide by 2025?", category: "environment" },
+      { text: "Has human population growth exceeded 8 billion as of 2025?", category: "environment" },
+      { text: "Has net-zero emissions been achieved by any major country without nuclear energy?", category: "environment" },
+      
+      // Ethics
+      { text: "Has the cloning of extinct species like the woolly mammoth been successfully completed?", category: "ethics" },
+      { text: "Has AI been deployed to make autonomous life-or-death decisions in hospitals as of 2025?", category: "ethics" },
+      { text: "Has lying been classified as a criminal offense in any legal system?", category: "ethics" },
+      { text: "Has altruism been observed in non-human animals through scientific studies?", category: "ethics" },
+      { text: "Has animal testing been banned in all EU countries for cosmetics as of 2025?", category: "ethics" },
+      
+      // Social Issues
+      { text: "Has social media usage correlated with a measurable increase in societal polarization in studies?", category: "social" },
+      { text: "Has cancel culture led to legal convictions in high-profile cases?", category: "social" },
+      { text: "Has universal education access been achieved in all countries as of 2025?", category: "social" },
+      { text: "Has internet anonymity been prohibited by law in any nation?", category: "social" },
+      { text: "Has remote work become the dominant employment model in tech industries by 2025?", category: "social" },
+      
+      // Philosophy
+      { text: "Has free will been disproven by neuroscience experiments?", category: "philosophy" },
+      { text: "Has happiness been quantified as a neurological state independent of external suffering?", category: "philosophy" },
+      { text: "Has evidence been found supporting the simulation hypothesis for our reality?", category: "philosophy" },
+      { text: "Has the universe been determined to have originated from a singular Big Bang event?", category: "philosophy" },
+      { text: "Has machine learning demonstrated the ability to replicate human emotional responses?", category: "philosophy" },
+      
+      // Law
+      { text: "Has AI-generated content been granted copyright protection in U.S. courts as of 2025?", category: "law" },
+      { text: "Has vigilantism been legalized in any jurisdiction for self-defense?", category: "law" },
+      { text: "Has international law been enforced against state-sponsored cyber attacks?", category: "law" },
+      { text: "Has space been regulated under the same treaties as international waters?", category: "law" },
+      { text: "Has AI replaced human juries in any court system as of 2025?", category: "law" },
+      
+      // Culture
+      { text: "Has global pop culture consumption peaked in terms of annual media output by 2025?", category: "culture" },
+      { text: "Has cultural appropriation been defined as a criminal act in any legal code?", category: "culture" },
+      { text: "Have memes been used as evidence in court cases to influence verdicts?", category: "culture" },
+      { text: "Have books been banned for content in over 50 countries as of 2025?", category: "culture" },
+      { text: "Has digital fame led to measurable increases in mental health diagnoses among influencers?", category: "culture" },
+      
+      // Other (Fun & Hypothetical)
+      { text: "Has time travel been achieved in particle physics experiments?", category: "science" },
+      { text: "Has pineapple been scientifically classified as a fruit compatible with savory dishes?", category: "culture" },
+      { text: "Has precognitive dreaming been validated in peer-reviewed sleep studies?", category: "science" },
+      { text: "Have superhuman abilities been engineered through gene therapy as of 2025?", category: "science" },
+      { text: "Has the Loch Ness Monster been identified as a plesiosaur through DNA evidence?", category: "science" },
     ];
 
     // Randomize and return 4 examples
