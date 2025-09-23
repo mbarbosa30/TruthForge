@@ -1,0 +1,72 @@
+TruthForge FAQs
+Welcome to the TruthForge Lite FAQ! Here, we answer your questions about how our app works, why it matters, and what's coming next. TruthForge is your tool for cutting through disinformation and finding clarity with AI debates and community insights.
+General Questions
+What is TruthForge Lite?
+TruthForge Lite is a mobile-friendly web app where anyone can ask Yes/No questions (e.g., "Is climate change human-caused?") and get quick, fact-based debates from five top AI models (ChatGPT, Grok, Gemini, Perplexity, Claude). Each answer comes with metrics like consensus and bias awareness to show how trustworthy it is. You can also vote, comment, and explore a history of questions to join a community seeking truth over division.
+Why does TruthForge exist?
+In a world full of polarized media, echo chambers, and hidden agendas, it’s hard to know what’s true. TruthForge solves this by providing a neutral space for evidence-based answers, using AI to strip away opinions and community votes to reveal real-world perspectives. Our goal is to bridge divides and empower critical thinking.
+Who can use TruthForge?
+Anyone! Guests can submit questions and browse a history of question titles for free. To view full AI debates, metrics, vote, or comment, you need to sign up or log in using Replit’s simple email/password system. It’s designed for students, professionals, or anyone curious about getting to the bottom of complex issues.
+Using the App
+How do I submit a question?
+Go to the main page, type a Yes/No question (e.g., "Is the Earth flat?"), select a category (like Science, Politics, or Ethics), and choose your stance (Yes/No). Tap "Forge It!" to submit. Guests can submit questions, but you’ll need to log in to see the full debate and metrics. Try example questions like "Did the moon landing happen?" to get started!
+What happens after I submit a question?
+Our five AI models debate your question using a strict prompt that demands facts and first principles, ignoring media narratives. You’ll see their short responses (e.g., "[Grok]: No. Gravity shapes planets into spheres. Confidence: High.") plus five metrics:
+
+Consensus %: How many AIs agree on the answer.
+Confidence %: How sure the AIs are, based on their self-assessment.
+Bias Awareness %: How free the answers are from opinionated language.
+Reliability %: How well the answers align with verifiable evidence.
+Clarity %: How clear and concise the responses are.Logged-in users can vote on relevance (Yes/No), their own answer (Yes/No), and add comments to join the discussion.
+
+What are the categories I can choose from?
+When submitting a question, pick from: Science, Politics, History, Technology, Health, Economy, Environment, Ethics, Social Issues, Philosophy, Law, Culture, or Other. This helps organize questions and tailor AI responses to the context.
+Do I need to log in to use TruthForge?
+Not to submit questions or browse the history of question titles! You can explore categories, relevance scores, and sample questions as a guest. To view full AI debates, metrics, vote, comment, or access the benchmark page, you’ll need to sign up/log in via Replit’s auth (quick email/password setup).
+How does the historical feed work?
+The feed shows all past questions, ordered by relevance (% of users voting "Yes" for relevance). Questions are grouped by similarity (e.g., "Climate-related" cluster) using keyword analysis. Guests see titles, categories, and relevance badges; logged-in users can tap to expand debates, metrics, votes, and comments. Filter by category, date, or metrics (e.g., high consensus) to explore what interests you.
+What’s the benchmark page?
+The benchmark page (accessible to logged-in users) compares the five AI models’ performance across all questions. It features:
+
+Leaderboards: Ranks AIs by overall score and per category (e.g., Science, Politics).
+Charts: Radar charts for metrics (Consensus, Confidence, etc.), bar graphs for category performance, line graphs for trends over time, and a heatmap for AI vs. metric comparisons.It shows which AIs excel at truth-seeking and helps you understand their strengths, like Grok’s skepticism or Perplexity’s fact-finding.
+
+Truth-Seeking & Metrics
+How does TruthForge ensure unbiased answers?
+We use a strict pre-prompt for all AIs: "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms." This forces AIs to focus on evidence, not headlines. Our Bias Awareness metric scans for opinionated words (e.g., "should") to flag any slip-ups.
+What do the metrics mean, and how are they calculated?
+Our five metrics (0-100%) measure the quality of AI debates to help you trust the answers:
+
+Consensus %: % of AIs agreeing on Yes/No (e.g., 4/5 = 80%). Boosted if answers cite unique facts; lowered if they repeat similar reasoning (to avoid groupthink).
+Confidence %: Average of AIs’ self-reported confidence (High=100, Medium=50, Low=0), adjusted +10% for citing hard evidence (e.g., physics laws) or -10% for vague claims.
+Bias Awareness %: % of answers free from opinionated language, using a word filter (e.g., 100 if no "believe" or "should"; deducts per violation).
+Reliability %: % of claims that align across AIs or cite verifiable sources (e.g., 100 if no contradictions; -20% per discrepancy).
+Clarity %: % based on readability (sentences under 20 words with high Flesch scores for simplicity).These metrics are designed to prioritize facts over narratives, helping you see through propaganda.
+
+How does community engagement help find truth?
+Logged-in users can vote on a question’s relevance (Yes/No) and their own answer (Yes/No), showing real-world polarity (e.g., "60% users say Yes"). You can also add comments to share perspectives, moderated for positivity. This blends AI objectivity with human context, reducing division by showing where people align or differ.
+Can I trust the AI answers?
+No single AI is perfect, which is why we use five models to cross-check each other. Their debates expose disagreements (e.g., if Gemini cites data that Grok disputes), and our metrics highlight reliability. Community votes add another layer, showing if user beliefs match AI consensus. Always dig into the debate details and think critically!
+Community & Privacy
+How do I participate in discussions?
+After logging in, tap any question in the historical feed to view its debate. Vote on "Relevant? Yes/No" to influence its ranking and "My Answer? Yes/No" to show your stance. Add a comment in the "Your Perspective" box to share thoughts or evidence. Comments are moderated to keep things constructive (e.g., no toxic language).
+What happens to my data?
+We use Replit’s secure auth to manage your email and password. Questions, votes, and comments are stored in a database to power the feed and benchmarks. Guest submissions are anonymous unless you log in later to claim them. We don’t share data beyond what’s needed for app functionality, and you can request deletion via support.
+Why do I need to vote on relevance and my answer?
+Voting on "Relevant?" helps prioritize questions the community cares about, shaping the feed. Voting on "My Answer?" shows polarity (how divided users are), adding a human lens to AI debates. Together, they make TruthForge a living platform where collective wisdom refines truth.
+What’s Next
+What’s coming in TruthForge v2?
+We’re planning to take TruthForge onchain with a native token, $TRUTH! This means using blockchain to make debates and votes tamper-proof, so no one can alter the truth. You’ll be able to earn $TRUTH by contributing good questions or accurate votes, and use tokens to prioritize questions or join prediction games (e.g., betting on future truths like "Will AI replace teachers by 2030?"). It’s about rewarding truth-seekers and letting the community shape the app’s future, all while keeping it simple and fun.
+When will the tokenized version launch?
+We’re aiming for a test version in late 2025, with a full launch in early 2026. Early users who sign up and engage now will get first dibs on $TRUTH airdrops when we go live!
+How can I stay updated?
+Sign up and use TruthForge to get notifications about new features. Follow us on X or check the app for updates. Got ideas? Comment on questions or reach out via our support page!
+Troubleshooting
+Why can’t I see the full debate?
+Guests can submit and browse question titles, but full debates, metrics, voting, and benchmarks require a free login via Replit auth. It’s quick – just an email and password!
+My question didn’t get an answer. What happened?
+If your question isn’t Yes/No or is too vague, our system may flag it for rephrasing (you’ll get a prompt). Ensure it’s clear, like "Is water wet?" vs. "What’s water like?" If stuck, contact support.
+Can I delete my question or account?
+Yes! Logged-in users can request question or account deletion via the profile settings (coming soon) or by contacting support. Guest questions are anonymous and can’t be linked back unless claimed post-login.
+
+Have more questions? Submit one in the app under "Other" or reach out on X. Let’s forge truth together!
