@@ -136,17 +136,29 @@ export class LLMService {
     const startTime = Date.now();
     
     try {
+      console.log(`[ChatGPT] Starting request to ChatGPT...`);
+      
+      // Try gpt-4o-mini first (more reliable model)
       const response = await openai.chat.completions.create({
-        model: "gpt-5",
+        model: "gpt-4o-mini",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: questionText }
         ],
-        max_completion_tokens: 800,
+        max_tokens: 800,
+        temperature: 0.1,
       });
 
-      const content = response.choices[0].message.content || "";
+      console.log(`[ChatGPT] Response object:`, JSON.stringify(response, null, 2));
+      const content = response.choices[0]?.message?.content || "";
+      console.log(`[ChatGPT] Raw response length: ${content.length}`);
       console.log(`[ChatGPT] Raw response:`, content);
+      
+      if (!content) {
+        console.error(`[ChatGPT] Empty response received!`);
+        throw new Error("Empty response from ChatGPT API");
+      }
+      
       const parsed = this.parseResponseJSON(content);
       console.log(`[ChatGPT] Parsed result:`, { response: parsed.response, confidence: parsed.confidence, reasoningLength: parsed.reasoning.length });
 
@@ -160,6 +172,7 @@ export class LLMService {
       };
     } catch (error: any) {
       console.error(`[ChatGPT] Failed to analyze question:`, error.message);
+      console.error(`[ChatGPT] Full error object:`, error);
       throw error; // Re-throw so the error is handled properly
     }
   }
