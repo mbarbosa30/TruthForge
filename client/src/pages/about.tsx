@@ -32,7 +32,7 @@ export default function About() {
             <h1 data-testid="text-title">
               About TruthForge
             </h1>
-            <p className="text-muted max-w-3xl mx-auto">
+            <p className="text-muted-foreground max-w-3xl mx-auto">
               Welcome to TruthForge – your neutral arena for uncovering truths in a divided world. 
               We're building a platform where curiosity meets clarity, powered by AI debates and community wisdom.
             </p>
@@ -47,7 +47,7 @@ export default function About() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p>
+              <p className="text-foreground">
                 At TruthForge, we believe truth shouldn't be a battleground. Our mission is to create a space 
                 where anyone can ask Yes/No questions on any topic, from science to society, and get balanced, 
                 fact-based insights without the spin of media or opinions. By pitting top AI models against each 
@@ -65,7 +65,7 @@ export default function About() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p>
+              <p className="text-foreground">
                 In today's world, disinformation spreads like wildfire. Media polarization, echo chambers, and hidden 
                 agendas make it hard to know what's real. This creates division, erodes trust, and leaves people confused 
                 or entrenched in their views. Simple questions like "Is climate change human-caused?" or "Should social 
@@ -102,7 +102,7 @@ export default function About() {
           <Card data-testid="card-benefits">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-green-500" />
+                <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
                 Key Benefits
               </CardTitle>
             </CardHeader>
@@ -110,7 +110,7 @@ export default function About() {
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <Badge variant="secondary" className="mt-1">
-                    <Shield className="h-3 w-3 mr-1" />
+                    <Shield className="h-3 w-3 mr-1 text-blue-600 dark:text-blue-400" />
                     Neutral
                   </Badge>
                   <div>
@@ -124,7 +124,7 @@ export default function About() {
 
                 <div className="flex items-start gap-3">
                   <Badge variant="secondary" className="mt-1">
-                    <Users className="h-3 w-3 mr-1" />
+                    <Users className="h-3 w-3 mr-1 text-green-600 dark:text-green-400" />
                     Community
                   </Badge>
                   <div>
@@ -137,7 +137,7 @@ export default function About() {
 
                 <div className="flex items-start gap-3">
                   <Badge variant="secondary" className="mt-1">
-                    <Zap className="h-3 w-3 mr-1" />
+                    <Zap className="h-3 w-3 mr-1 text-yellow-700 dark:text-yellow-400" />
                     Accessible
                   </Badge>
                   <div>
@@ -151,7 +151,7 @@ export default function About() {
 
                 <div className="flex items-start gap-3">
                   <Badge variant="secondary" className="mt-1">
-                    <Target className="h-3 w-3 mr-1" />
+                    <Target className="h-3 w-3 mr-1 text-red-600 dark:text-red-400" />
                     Anti-Bias
                   </Badge>
                   <div>
@@ -164,7 +164,7 @@ export default function About() {
 
                 <div className="flex items-start gap-3">
                   <Badge variant="secondary" className="mt-1">
-                    <Globe className="h-3 w-3 mr-1" />
+                    <Globe className="h-3 w-3 mr-1 text-purple-600 dark:text-purple-400" />
                     Scalable
                   </Badge>
                   <div>

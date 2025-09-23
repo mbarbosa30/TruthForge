@@ -22,9 +22,9 @@ interface ResultCardProps {
 const LLM_CONFIG = {
   chatgpt: { name: "ChatGPT", color: "bg-blue-600", initial: "GPT" },
   claude: { name: "Claude", color: "bg-purple-600", initial: "C" },
-  gemini: { name: "Gemini", color: "bg-orange-600", initial: "G" },
-  perplexity: { name: "Perplexity", color: "bg-teal-600", initial: "P" },
-  grok: { name: "Grok", color: "bg-gray-800", initial: "X" },
+  gemini: { name: "Gemini", color: "bg-orange-700", initial: "G" },
+  perplexity: { name: "Perplexity", color: "bg-teal-700", initial: "P" },
+  grok: { name: "Grok", color: "bg-secondary", initial: "X" },
 };
 
 export default function ResultCard({ question, isGuest = false, onLoginRequired }: ResultCardProps) {
@@ -131,7 +131,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
       health: "bg-pink-100 text-pink-800",
       economy: "bg-yellow-100 text-yellow-800",
     };
-    return colors[category] || "bg-gray-100 text-gray-800";
+    return colors[category] || "bg-muted text-muted-foreground";
   };
 
   const getUserInitials = (user: any) => {
@@ -311,7 +311,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                   <div key={response.id} className="bg-muted/50 rounded-lg p-3" data-testid={`llm-response-${response.llmName}`}>
                     <div className="flex items-start space-x-3">
                       <div className={`w-8 h-8 ${config.color} rounded-full flex items-center justify-center flex-shrink-0`}>
-                        <span className="text-white text-xs font-bold">{config.initial}</span>
+                        <span className={`text-xs font-bold ${response.llmName === 'grok' ? 'text-secondary-foreground' : 'text-white'}`}>{config.initial}</span>
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">

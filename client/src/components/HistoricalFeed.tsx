@@ -64,9 +64,9 @@ const getCategoryColor = (category: string) => {
     law: "bg-slate-100 text-slate-800",
     culture: "bg-orange-100 text-orange-800",
     history: "bg-amber-100 text-amber-800",
-    other: "bg-gray-100 text-gray-800",
+    other: "bg-muted text-muted-foreground",
   };
-  return colors[category] || "bg-gray-100 text-gray-800";
+  return colors[category] || "bg-muted text-muted-foreground";
 };
 
 const groupQuestionsByCategory = (questions: any[]) => {
@@ -268,11 +268,11 @@ export default function HistoricalFeed({
                           Relevance: {getRelevanceScore(question)}%
                         </span>
                         {isGuest ? (
-                          <span className="text-blue-600 font-medium">
+                          <span className="text-primary font-medium">
                             Community: ??% - Log in to vote
                           </span>
                         ) : (
-                          <span className="text-blue-600 font-medium">
+                          <span className="text-primary font-medium">
                             Community: {getCommunityAnswerPercent(question)}% Yes
                           </span>
                         )}
@@ -326,9 +326,9 @@ export default function HistoricalFeed({
                       data-testid={`button-toggle-${category}`}
                     >
                       <div className="flex items-center space-x-3">
-                        <Icon className={`h-5 w-5 ${category === 'environment' ? 'text-green-600' : 
-                          category === 'technology' ? 'text-blue-600' : 
-                          category === 'social' ? 'text-purple-600' : 'text-gray-600'}`} />
+                        <Icon className={`h-5 w-5 ${category === 'environment' ? 'text-green-600 dark:text-green-400' : 
+                          category === 'technology' ? 'text-blue-600 dark:text-blue-400' : 
+                          category === 'social' ? 'text-purple-600 dark:text-purple-400' : 'text-muted-foreground'}`} />
                         <span className="font-medium text-foreground capitalize">
                           {category === 'social' ? 'Social Issues' : category}
                         </span>
@@ -375,11 +375,11 @@ export default function HistoricalFeed({
                                   Relevance: {getRelevanceScore(question)}%
                                 </span>
                                 {isGuest ? (
-                                  <span className="text-blue-600 font-medium">
+                                  <span className="text-primary font-medium">
                                     Community: ??% - Log in to vote
                                   </span>
                                 ) : (
-                                  <span className="text-blue-600 font-medium">
+                                  <span className="text-primary font-medium">
                                     Community: {getCommunityAnswerPercent(question)}% Yes
                                   </span>
                                 )}
