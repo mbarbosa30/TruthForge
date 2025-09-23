@@ -68,10 +68,10 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
         {/* Logo */}
         <Link href="/">
           <div className="mr-6 flex items-center space-x-2" data-testid="logo">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Search className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="hidden font-bold text-foreground sm:inline-block">
+            <span className="hidden font-semibold text-foreground sm:inline-block">
               TruthForge
             </span>
           </div>
@@ -192,10 +192,10 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
             <SheetContent side="right" className="w-80">
               <div className="mt-6">
                 <div className="flex items-center space-x-2 mb-6">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
                     <Search className="h-4 w-4 text-primary-foreground" />
                   </div>
-                  <span className="font-bold text-foreground">TruthForge</span>
+                  <span className="font-semibold text-foreground">TruthForge</span>
                 </div>
                 
                 <nav className="flex flex-col space-y-2">

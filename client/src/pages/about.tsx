@@ -26,20 +26,20 @@ export default function About() {
           Back to Home
         </Button>
 
-        <div className="space-y-8">
+        <div className="space-y-12">
           {/* Hero Section */}
-          <div className="text-center space-y-4">
-            <h1 className="text-4xl font-bold text-primary mb-4" data-testid="text-title">
+          <div className="text-center space-y-6">
+            <h1 data-testid="text-title">
               About TruthForge
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            <p className="text-muted max-w-3xl mx-auto">
               Welcome to TruthForge – your neutral arena for uncovering truths in a divided world. 
               We're building a platform where curiosity meets clarity, powered by AI debates and community wisdom.
             </p>
           </div>
 
           {/* Mission Card */}
-          <Card data-testid="card-mission">
+          <Card data-testid="card-mission" className="space-y-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="h-5 w-5 text-primary" />
@@ -47,7 +47,7 @@ export default function About() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-foreground leading-relaxed">
+              <p>
                 At TruthForge, we believe truth shouldn't be a battleground. Our mission is to create a space 
                 where anyone can ask Yes/No questions on any topic, from science to society, and get balanced, 
                 fact-based insights without the spin of media or opinions. By pitting top AI models against each 
@@ -57,7 +57,7 @@ export default function About() {
           </Card>
 
           {/* Problem Section */}
-          <Card data-testid="card-problem">
+          <Card data-testid="card-problem" className="space-y-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="h-5 w-5 text-red-500" />
@@ -65,7 +65,7 @@ export default function About() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-foreground leading-relaxed">
+              <p>
                 In today's world, disinformation spreads like wildfire. Media polarization, echo chambers, and hidden 
                 agendas make it hard to know what's real. This creates division, erodes trust, and leaves people confused 
                 or entrenched in their views. Simple questions like "Is climate change human-caused?" or "Should social 

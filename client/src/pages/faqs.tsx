@@ -147,16 +147,16 @@ export default function FAQs() {
           Back to Home
         </Button>
 
-        <div className="space-y-6">
+        <div className="space-y-8">
           {/* Hero Section */}
-          <div className="text-center space-y-4">
+          <div className="text-center space-y-6">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
               <HelpCircle className="h-8 w-8 text-primary" />
             </div>
-            <h1 className="text-3xl font-bold text-foreground" data-testid="text-title">
+            <h1 data-testid="text-title">
               Frequently Asked Questions
             </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-muted max-w-2xl mx-auto">
               Welcome to the TruthForge Lite FAQ! Here, we answer your questions about how our app works, 
               why it matters, and what's coming next. TruthForge is your tool for cutting through disinformation 
               and finding clarity with AI debates and community insights.
@@ -185,8 +185,8 @@ export default function FAQs() {
                       <div className="space-y-6">
                         {questions.map(({ question, answer }, index) => (
                           <div key={index} className="space-y-3" data-testid={`faq-item-${index}`}>
-                            <h3 className="font-semibold text-foreground">{question}</h3>
-                            <p className="text-muted-foreground leading-relaxed">{answer}</p>
+                            <h3 className="font-semibold">{question}</h3>
+                            <p className="text-muted">{answer}</p>
                             {index < questions.length - 1 && <hr className="border-border" />}
                           </div>
                         ))}
@@ -199,10 +199,10 @@ export default function FAQs() {
           </div>
 
           {/* Contact Section */}
-          <Card className="text-center p-6" data-testid="contact-section">
-            <div className="space-y-4">
-              <h2 className="text-xl font-semibold text-foreground">Still have questions?</h2>
-              <p className="text-muted-foreground">
+          <Card className="text-center p-8" data-testid="contact-section">
+            <div className="space-y-6">
+              <h2>Still have questions?</h2>
+              <p className="text-muted">
                 Submit one in the app under "Other" category or reach out on X. Let's forge truth together!
               </p>
               <Button 

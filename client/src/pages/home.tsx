@@ -18,6 +18,10 @@ export default function Home() {
     retry: false,
   });
 
+  // Type-safe questions array
+  const typedQuestions = Array.isArray(questions) ? questions : [];
+  const typedExampleQuestions = Array.isArray(exampleQuestions) ? exampleQuestions : [];
+
   return (
     <div className="bg-background text-foreground min-h-screen" data-testid="home-page">
       <SEOHead {...SEO_CONFIGS.HOME} />
@@ -25,14 +29,14 @@ export default function Home() {
         data-testid="header-component"
       />
 
-      <main className="max-w-4xl mx-auto px-4 py-6 space-y-8">
+      <main className="max-w-4xl mx-auto px-4 py-8 space-y-10">
         <QuestionSubmission 
-          exampleQuestions={exampleQuestions}
+          exampleQuestions={typedExampleQuestions}
           data-testid="question-submission"
         />
 
-        <section className="space-y-6" data-testid="results-section">
-          {questions.slice(0, 5).map((question: any) => (
+        <section className="space-y-8" data-testid="results-section">
+          {typedQuestions.slice(0, 5).map((question: any) => (
             <ResultCard 
               key={question.id}
               question={question}
@@ -43,7 +47,7 @@ export default function Home() {
         </section>
 
         <HistoricalFeed 
-          questions={questions}
+          questions={typedQuestions}
           isLoading={isLoading}
           isGuest={false}
           data-testid="historical-feed"

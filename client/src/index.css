@@ -32,6 +32,37 @@
   --chart-3: hsl(42.0290, 92.8251%, 56.2745%);
   --chart-4: hsl(147.1429, 78.5047%, 41.9608%);
   --chart-5: hsl(341.4894, 75.2000%, 50.9804%);
+
+  /* Typography Scale */
+  --font-family-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-xs: 0.8125rem; /* 13px - minimum for accessibility */
+  --fs-sm: 0.875rem; /* 14px */
+  --fs-base: 1rem; /* 16px */
+  --fs-lg: 1.125rem; /* 18px */
+  --fs-xl: clamp(1.25rem, 2.5vw + 0.8rem, 1.5rem); /* 20-24px responsive */
+  --fs-2xl: clamp(1.375rem, 2.5vw + 1rem, 1.75rem); /* 22-28px responsive */
+  --fs-3xl: clamp(1.75rem, 3.5vw + 1rem, 2.25rem); /* 28-36px responsive */
+  
+  /* Line Heights */
+  --lh-tight: 1.25;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.65;
+  --lh-loose: 1.75;
+  
+  /* Letter Spacing */
+  --ls-tight: -0.01em;
+  --ls-normal: 0;
+  
+  /* Spacing Scale (8px grid) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-6: 1.5rem; /* 24px */
+  --space-8: 2rem; /* 32px */
+  --space-10: 2.5rem; /* 40px */
+  --space-12: 3rem; /* 48px */
+  --space-16: 4rem; /* 64px */
 }
 
 .dark {
@@ -62,12 +93,59 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-family-sans);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    letter-spacing: var(--ls-normal);
     font-feature-settings: "rlig" 1, "calt" 1;
     overflow-x: hidden;
   }
   html {
     overflow-x: hidden;
+  }
+  
+  /* Typography Hierarchy */
+  h1 {
+    font-size: var(--fs-3xl);
+    font-weight: 700;
+    line-height: var(--lh-tight);
+    letter-spacing: var(--ls-tight);
+    color: hsl(var(--foreground));
+  }
+  
+  h2 {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: var(--ls-tight);
+    color: hsl(var(--foreground));
+  }
+  
+  h3 {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.35;
+    color: hsl(var(--foreground));
+  }
+  
+  h4, h5, h6 {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: var(--lh-base);
+    color: hsl(var(--foreground));
+  }
+  
+  p {
+    font-size: var(--fs-base);
+    font-weight: 400;
+    line-height: var(--lh-relaxed);
+    color: hsl(var(--foreground));
+    margin-bottom: var(--space-4);
+  }
+  
+  .text-muted {
+    color: hsl(var(--muted-foreground));
   }
   
   /* Mobile-safe media defaults */
@@ -95,8 +173,8 @@
   background: hsl(var(--muted-foreground) / 0.4);
 }
 
-/* Smooth transitions for theme changes */
-* {
+/* Smooth transitions for theme changes - scoped to key elements */
+body, header, main, footer, [data-testid*="card"], [data-testid*="button"] {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -127,7 +205,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: hsl(var(--foreground));
   z-index: 1;
