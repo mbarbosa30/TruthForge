@@ -21,7 +21,16 @@ export default function Footer() {
         {/* Left side - Built by */}
         <div className="text-sm text-muted-foreground">
           Built by{" "}
-          <span className="font-medium text-foreground">Marco Barbosa</span>
+          <a 
+            href="https://x.com/mbarrbosa" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="font-medium text-foreground hover:text-primary transition-colors"
+            aria-label="Open Marco Barbosa on X (opens in new tab)"
+            data-testid="author-link"
+          >
+            Marco Barbosa
+          </a>
         </div>
 
         {/* Right side - Links and Theme Toggle */}
