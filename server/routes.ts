@@ -249,7 +249,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Comment routes (protected)
+  // Comment routes
+  app.get('/api/questions/:id/comments', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const comments = await storage.getComments(id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
   app.post('/api/questions/:id/comments', isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;

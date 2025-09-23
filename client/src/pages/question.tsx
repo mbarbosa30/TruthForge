@@ -156,7 +156,7 @@ export default function Question() {
         )}
 
         <ResultCard 
-          question={question}
+          question={(question as any)?.question}
           isGuest={!isAuthenticated}
           data-testid={`result-card-${(question as any)?.question?.id || 'unknown'}`}
         />
