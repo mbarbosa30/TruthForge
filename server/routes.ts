@@ -134,7 +134,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let userVotes = {};
       if (req.isAuthenticated()) {
         const userId = (req.user as any).claims.sub;
+        console.log(`[Question API] Authenticated user: ${userId} for question: ${id}`);
         userVotes = await storage.getUserVotes(userId, id);
+        console.log(`[Question API] User votes retrieved:`, userVotes);
+      } else {
+        console.log(`[Question API] User not authenticated, skipping userVotes for question: ${id}`);
       }
 
       res.json({
