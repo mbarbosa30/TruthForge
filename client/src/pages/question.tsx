@@ -23,10 +23,13 @@ export default function Question() {
     retry: false,
   });
 
-  // Enable SSE for real-time updates - start immediately when we have questionId
+  // Check if question is already processed to avoid unnecessary SSE connection
+  const isQuestionProcessed = question && (question as any).isProcessed;
+  
+  // Enable SSE for real-time updates only if question is not yet processed
   const { connectionStatus } = useSSE({
     questionId: params?.id || '',
-    enabled: !!params?.id,
+    enabled: !!params?.id && !isQuestionProcessed,
     onEvent: (event: any) => {
       // Track processing events for UI feedback
       if (event.type === 'llm_processing') {
@@ -111,19 +114,25 @@ export default function Question() {
 
           {/* Real-time connection status */}
           <div className="flex items-center gap-2">
-            {connectionStatus === 'connected' && (
+            {isQuestionProcessed && (
+              <Badge variant="secondary" className="flex items-center gap-1" data-testid="status-complete">
+                <Wifi className="h-3 w-3" />
+                Analysis Complete
+              </Badge>
+            )}
+            {!isQuestionProcessed && connectionStatus === 'connected' && (
               <Badge variant="secondary" className="flex items-center gap-1" data-testid="status-connected">
                 <Wifi className="h-3 w-3" />
                 Live Updates
               </Badge>
             )}
-            {connectionStatus === 'connecting' && (
+            {!isQuestionProcessed && connectionStatus === 'connecting' && (
               <Badge variant="outline" className="flex items-center gap-1" data-testid="status-connecting">
                 <Loader2 className="h-3 w-3 animate-spin" />
                 Connecting...
               </Badge>
             )}
-            {connectionStatus === 'error' && (
+            {!isQuestionProcessed && connectionStatus === 'error' && (
               <Badge variant="destructive" className="flex items-center gap-1" data-testid="status-error">
                 <WifiOff className="h-3 w-3" />
                 Connection Error
