@@ -36,7 +36,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
 
   const { data: questionData } = useQuery({
     queryKey: ['/api/questions', question.id],
-    enabled: !isGuest && !question.llmResponses, // Only fetch if we don't already have the data
+    enabled: !isGuest && !question.llm_responses, // Only fetch if we don't already have the data
     retry: false,
   });
 
@@ -209,7 +209,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
   }
 
   // Use passed-in question data if available (from Question page), otherwise use fetched data
-  const data = question.llmResponses ? question : questionData;
+  const data = question.llm_responses ? question : questionData;
   if (!data || !data.question) {
     return (
       <Card data-testid={`card-question-loading-${question.id}`}>
@@ -242,18 +242,18 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
         </div>
 
         {/* Final Answer Summary */}
-        {data.llmResponses && data.llmResponses.length > 0 && (
+        {data.llm_responses && data.llm_responses.length > 0 && (
           <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg border border-primary/20">
             <h3 className="text-lg font-bold text-foreground mb-2" data-testid="text-final-answer-title">
               Final Answer
             </h3>
             {(() => {
-              const yesCount = data.llmResponses.filter((r: any) => r.response === 'yes').length;
-              const totalCount = data.llmResponses.length;
+              const yesCount = data.llm_responses.filter((r: any) => r.response === 'yes').length;
+              const totalCount = data.llm_responses.length;
               const consensus = Math.round((yesCount / totalCount) * 100);
               const isYes = consensus >= 50;
               
-              const avgConfidence = data.llmResponses.reduce((sum: number, r: any) => {
+              const avgConfidence = data.llm_responses.reduce((sum: number, r: any) => {
                 const confMap = { 'high': 85, 'medium': 65, 'low': 35 };
                 return sum + (confMap[r.confidence as keyof typeof confMap] || 50);
               }, 0) / totalCount;
@@ -299,13 +299,13 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
         )}
 
         {/* LLM Debate Section */}
-        {data.llmResponses && data.llmResponses.length > 0 && (
+        {data.llm_responses && data.llm_responses.length > 0 && (
           <div className="mb-6">
             <h4 className="font-medium text-foreground mb-3" data-testid="text-debate-title">
               AI Debate Analysis
             </h4>
             <div className="space-y-3">
-              {data.llmResponses.map((response: any) => {
+              {data.llm_responses.map((response: any) => {
                 const config = LLM_CONFIG[response.llmName as keyof typeof LLM_CONFIG];
                 return (
                   <div key={response.id} className="bg-muted/50 rounded-lg p-3" data-testid={`llm-response-${response.llmName}`}>
@@ -359,15 +359,15 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-foreground">Relevance</span>
                 <span className="text-sm text-green-600 font-semibold">
-                  {data.relevanceStats ? 
-                    Math.round((data.relevanceStats.yesCount / (data.relevanceStats.yesCount + data.relevanceStats.noCount)) * 100) || 0
+                  {data.relevance_stats ? 
+                    Math.round((data.relevance_stats.yesCount / (data.relevance_stats.yesCount + data.relevance_stats.noCount)) * 100) || 0
                     : 0}% Yes
                 </span>
               </div>
               <div className="flex space-x-2">
                 <Button
                   size="sm"
-                  variant={data.userVotes?.relevanceVote === true ? "default" : "outline"}
+                  variant={data.user_votes?.relevanceVote === true ? "default" : "outline"}
                   className="flex-1"
                   onClick={() => relevanceVoteMutation.mutate(true)}
                   disabled={relevanceVoteMutation.isPending}
@@ -378,7 +378,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                 </Button>
                 <Button
                   size="sm"
-                  variant={data.userVotes?.relevanceVote === false ? "default" : "outline"}
+                  variant={data.user_votes?.relevanceVote === false ? "default" : "outline"}
                   className="flex-1"
                   onClick={() => relevanceVoteMutation.mutate(false)}
                   disabled={relevanceVoteMutation.isPending}
@@ -395,15 +395,15 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-foreground">Community Answer</span>
                 <span className="text-sm text-green-600 font-semibold">
-                  {data.answerStats ? 
-                    Math.round((data.answerStats.yesCount / (data.answerStats.yesCount + data.answerStats.noCount)) * 100) || 0
+                  {data.answer_stats ? 
+                    Math.round((data.answer_stats.yesCount / (data.answer_stats.yesCount + data.answer_stats.noCount)) * 100) || 0
                     : 0}% Yes
                 </span>
               </div>
               <div className="flex space-x-2">
                 <Button
                   size="sm"
-                  variant={data.userVotes?.answerVote === true ? "default" : "outline"}
+                  variant={data.user_votes?.answerVote === true ? "default" : "outline"}
                   className="flex-1"
                   onClick={() => answerVoteMutation.mutate(true)}
                   disabled={answerVoteMutation.isPending}
@@ -414,7 +414,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
                 </Button>
                 <Button
                   size="sm"
-                  variant={data.userVotes?.answerVote === false ? "default" : "outline"}
+                  variant={data.user_votes?.answerVote === false ? "default" : "outline"}
                   className="flex-1"
                   onClick={() => answerVoteMutation.mutate(false)}
                   disabled={answerVoteMutation.isPending}

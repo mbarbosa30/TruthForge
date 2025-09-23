@@ -143,12 +143,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         question,
-        llmResponses,
+        llm_responses: llmResponses,
         metrics,
-        relevanceStats,
-        answerStats,
+        relevance_stats: relevanceStats,
+        answer_stats: answerStats,
         comments,
-        userVotes,
+        user_votes: userVotes,
       });
     } catch (error) {
       console.error("Error fetching question details:", error);
