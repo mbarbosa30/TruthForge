@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -5,18 +6,29 @@ import {
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
-import { Search, BarChart3, User, LogOut, Info } from "lucide-react";
-import { Link } from "wouter";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Search, BarChart3, User, LogOut, Info, Menu, HelpCircle, Home } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 interface HeaderProps {
   onToggleAuth?: () => void;
   onOpenSearch?: () => void;
 }
 
+const navigationItems = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/about", label: "About", icon: Info },
+  { href: "/benchmarks", label: "Benchmarks", icon: BarChart3 },
+  { href: "/faqs", label: "FAQs", icon: HelpCircle },
+];
+
 export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
   const { user, isAuthenticated } = useAuth();
+  const [location] = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = () => {
     window.location.href = '/api/logout';
@@ -40,24 +52,50 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
     return 'U';
   };
 
+  const isActive = (href: string) => {
+    if (href === "/") {
+      return location === "/" || location === "";
+    }
+    return location.startsWith(href);
+  };
+
   return (
     <header 
-      className="sticky top-0 z-50 bg-card border-b border-border shadow-sm"
+      className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
       data-testid="header"
     >
-      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center space-x-3 min-w-0">
-          <div className="flex items-center space-x-2 min-w-0">
-            <div className="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center flex-shrink-0">
-              <Search className="text-white text-sm" />
+      <div className="container mx-auto flex h-14 max-w-screen-2xl items-center px-4">
+        {/* Logo */}
+        <Link href="/">
+          <div className="mr-6 flex items-center space-x-2" data-testid="logo">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80">
+              <Search className="h-4 w-4 text-primary-foreground" />
             </div>
-            <h1 className="text-xl font-bold text-primary truncate" data-testid="logo">
+            <span className="hidden font-bold text-foreground sm:inline-block">
               TruthForge
-            </h1>
+            </span>
           </div>
-        </div>
-        
-        <div className="flex items-center space-x-3 flex-shrink-0">
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center space-x-1 flex-1">
+          {navigationItems.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href}>
+              <Button
+                variant={isActive(href) ? "secondary" : "ghost"}
+                size="sm"
+                className="h-9 px-3"
+                data-testid={`nav-${label.toLowerCase()}`}
+              >
+                <Icon className="mr-2 h-4 w-4" />
+                <span className="hidden lg:inline">{label}</span>
+              </Button>
+            </Link>
+          ))}
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center space-x-2">
           {onOpenSearch && (
             <Button 
               variant="ghost" 
@@ -65,67 +103,134 @@ export default function Header({ onToggleAuth, onOpenSearch }: HeaderProps) {
               onClick={onOpenSearch}
               data-testid="button-search"
             >
-              <Search className="h-4 w-4 text-muted-foreground" />
+              <Search className="h-4 w-4" />
             </Button>
           )}
-          
-          <Link href="/about" data-testid="link-about">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              data-testid="button-about"
-            >
-              <Info className="h-4 w-4 text-muted-foreground" />
-            </Button>
-          </Link>
-          
-          <Link href="/benchmarks" data-testid="link-benchmarks">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              data-testid="button-benchmarks"
-            >
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-            </Button>
-          </Link>
           
           {isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild data-testid="button-user-menu">
-                <Button variant="ghost" className="h-8 w-8 rounded-full p-0">
+                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                   <Avatar className="h-8 w-8">
                     <AvatarImage src={user?.profileImageUrl || ''} />
-                    <AvatarFallback className="bg-gradient-to-r from-primary to-accent text-white text-xs">
+                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                       {getUserInitials()}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" data-testid="dropdown-user-menu">
-                <DropdownMenuItem className="flex items-center space-x-2">
-                  <User className="h-4 w-4" />
+              <DropdownMenuContent align="end" className="w-56" data-testid="dropdown-user-menu">
+                <DropdownMenuItem className="flex items-center">
+                  <User className="mr-2 h-4 w-4" />
                   <span>{user?.firstName || user?.email || 'User'}</span>
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onClick={handleLogout}
-                  className="flex items-center space-x-2"
                   data-testid="button-logout"
                 >
-                  <LogOut className="h-4 w-4" />
-                  <span>Log Out</span>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <Button 
               onClick={handleLogin}
-              className="flex items-center space-x-2 bg-primary text-primary-foreground px-3 py-2 rounded-lg hover:bg-primary/90 transition-colors"
+              size="sm"
               data-testid="button-login"
             >
-              <User className="h-4 w-4" />
-              <span className="text-sm font-medium hidden sm:inline">Login</span>
+              <User className="mr-2 h-4 w-4" />
+              <span>Login</span>
             </Button>
           )}
+        </div>
+
+        {/* Mobile Menu */}
+        <div className="flex md:hidden items-center space-x-2 ml-auto">
+          {isAuthenticated ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild data-testid="button-user-menu-mobile">
+                <Button variant="ghost" className="h-8 w-8 rounded-full">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={user?.profileImageUrl || ''} />
+                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                      {getUserInitials()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>{user?.firstName || user?.email || 'User'}</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button 
+              onClick={handleLogin}
+              size="sm"
+              variant="outline"
+              data-testid="button-login-mobile"
+            >
+              <User className="h-4 w-4" />
+            </Button>
+          )}
+
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" data-testid="button-mobile-menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80">
+              <div className="mt-6">
+                <div className="flex items-center space-x-2 mb-6">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80">
+                    <Search className="h-4 w-4 text-primary-foreground" />
+                  </div>
+                  <span className="font-bold text-foreground">TruthForge</span>
+                </div>
+                
+                <nav className="flex flex-col space-y-2">
+                  {navigationItems.map(({ href, label, icon: Icon }) => (
+                    <Link key={href} href={href}>
+                      <Button
+                        variant={isActive(href) ? "secondary" : "ghost"}
+                        className="w-full justify-start h-10"
+                        onClick={() => setMobileMenuOpen(false)}
+                        data-testid={`mobile-nav-${label.toLowerCase()}`}
+                      >
+                        <Icon className="mr-3 h-4 w-4" />
+                        {label}
+                      </Button>
+                    </Link>
+                  ))}
+                  
+                  {onOpenSearch && (
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start h-10"
+                      onClick={() => {
+                        onOpenSearch();
+                        setMobileMenuOpen(false);
+                      }}
+                      data-testid="mobile-search"
+                    >
+                      <Search className="mr-3 h-4 w-4" />
+                      Search
+                    </Button>
+                  )}
+                </nav>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>
