@@ -92,7 +92,7 @@ async function perplexityRequest(prompt: string, systemPrompt: string): Promise<
   }
 }
 
-const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Provide detailed reasoning with specific examples and evidence. Return ONLY this JSON object, ASCII only: {\"answer\":\"yes|no\",\"confidence\":\"high|medium|low\",\"reasoning\":\"Write 150-250 words of detailed analysis explaining your position with specific facts, evidence, and logical reasoning. Include concrete examples where applicable.\"}";
+const SYSTEM_PROMPT = "Analyze this Yes/No question strictly from first principles and verifiable facts. Ignore media narratives, opinions, or cultural biases. Base your response on fundamental logic, empirical evidence, and core scientific/historical axioms. Be concise and direct. Return ONLY this JSON object, ASCII only: {\"answer\":\"yes|no\",\"confidence\":\"high|medium|low\",\"reasoning\":\"Write 50-75 words of concise analysis explaining your position with key facts and logical reasoning. Be direct and specific.\"}";
 
 export interface LLMAnalysis {
   llmName: string;
@@ -377,7 +377,7 @@ export class LLMService {
           reasoning += '...';
         }
       } else {
-        reasoning = 'Detailed analysis provided based on available evidence and logical reasoning.';
+        reasoning = 'Analysis indicates the answer based on logical reasoning and available evidence.';
       }
     }
 
