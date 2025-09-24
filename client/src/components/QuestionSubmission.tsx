@@ -107,7 +107,7 @@ export default function QuestionSubmission({ exampleQuestions = [], onLoginRequi
             Ask a Yes/No Question
           </h2>
           <p className="text-muted-foreground" data-testid="text-subtitle">
-            Get AI-powered debate analysis from 5 leading LLMs
+            Get AI-powered truth seeking debates and analysis from leading LLMs
           </p>
         </div>
 
