@@ -43,10 +43,14 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
 
   const relevanceVoteMutation = useMutation({
     mutationFn: async (vote: boolean) => {
-      return await apiRequest("POST", `/api/questions/${question.id}/vote/relevance`, { vote });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      return await apiRequest("POST", `/api/questions/${id}/vote/relevance`, { vote });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/questions', question.id] });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      queryClient.invalidateQueries({ queryKey: ['/api/questions', id] });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -70,10 +74,14 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
 
   const answerVoteMutation = useMutation({
     mutationFn: async (vote: boolean) => {
-      return await apiRequest("POST", `/api/questions/${question.id}/vote/answer`, { vote });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      return await apiRequest("POST", `/api/questions/${id}/vote/answer`, { vote });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/questions', question.id] });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      queryClient.invalidateQueries({ queryKey: ['/api/questions', id] });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -97,12 +105,16 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
 
   const commentMutation = useMutation({
     mutationFn: async (text: string) => {
-      return await apiRequest("POST", `/api/questions/${question.id}/comments`, { text });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      return await apiRequest("POST", `/api/questions/${id}/comments`, { text });
     },
     onSuccess: () => {
       setCommentText("");
       setIsCommentSubmitting(false);
-      queryClient.invalidateQueries({ queryKey: ['/api/questions', question.id] });
+      const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+      const id = data?.question?.id || data?.id || question?.id;
+      queryClient.invalidateQueries({ queryKey: ['/api/questions', id] });
       toast({
         title: "Success",
         description: "Comment posted successfully!",
@@ -220,6 +232,10 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
 
   // For summary view, use question data directly. For detailed view, use fetched data if available
   const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+  
+  // Extract the correct question ID from the data structure
+  const questionId = data?.question?.id || data?.id || question?.id;
+  
   if (!data || (!data.question && !data.text && !data.id)) {
     return (
       <Card data-testid={`card-question-loading-${question.id}`}>
