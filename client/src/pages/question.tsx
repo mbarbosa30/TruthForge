@@ -24,7 +24,7 @@ export default function Question() {
   });
 
   // Check if question is already processed to avoid unnecessary SSE connection
-  const isQuestionProcessed = question && (question as any).isProcessed;
+  const isQuestionProcessed = question && ((question as any).question?.isProcessed || (question as any).isProcessed);
   
   // Enable SSE for real-time updates only if question is not yet processed
   const { connectionStatus } = useSSE({
