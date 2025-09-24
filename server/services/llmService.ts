@@ -138,9 +138,9 @@ export class LLMService {
     try {
       console.log(`[ChatGPT] Starting request to ChatGPT...`);
       
-      // Try gpt-4o-mini first (more reliable model)
+      // Use latest GPT-4o model for best performance
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: questionText }
@@ -203,8 +203,8 @@ export class LLMService {
     const startTime = Date.now();
     
     try {
-      // Use the correct Gemini API structure
-      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=' + (process.env.GEMINI_API_KEY || ''), {
+      // Use latest Gemini 2.0 Flash model
+      const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + (process.env.GEMINI_API_KEY || ''), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
