@@ -400,7 +400,7 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
                   </div>
                   <div className="flex space-x-2">
                     <Button
-                      variant={data.userVotes?.relevanceVote === true ? "default" : "outline"}
+                      variant={data.user_votes?.relevanceVote === true ? "default" : "outline"}
                       size="sm"
                       className="flex-1"
                       onClick={() => relevanceVoteMutation.mutate(true)}
@@ -411,7 +411,7 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
                       Relevant
                     </Button>
                     <Button
-                      variant={data.userVotes?.relevanceVote === false ? "default" : "outline"}
+                      variant={data.user_votes?.relevanceVote === false ? "default" : "outline"}
                       size="sm"
                       className="flex-1"
                       onClick={() => relevanceVoteMutation.mutate(false)}
@@ -436,7 +436,7 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
                   </div>
                   <div className="flex space-x-2">
                     <Button
-                      variant={data.userVotes?.answerVote === true ? "default" : "outline"}
+                      variant={data.user_votes?.answerVote === true ? "default" : "outline"}
                       size="sm"
                       className="flex-1"
                       onClick={() => answerVoteMutation.mutate(true)}
@@ -447,7 +447,7 @@ export default function ResultCard({ question, isGuest = false, showDetailedView
                       Yes
                     </Button>
                     <Button
-                      variant={data.userVotes?.answerVote === false ? "default" : "outline"}
+                      variant={data.user_votes?.answerVote === false ? "default" : "outline"}
                       size="sm"
                       className="flex-1"
                       onClick={() => answerVoteMutation.mutate(false)}
