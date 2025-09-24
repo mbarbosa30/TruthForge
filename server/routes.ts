@@ -470,6 +470,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       { text: "Has precognitive dreaming been validated in peer-reviewed sleep studies?", category: "science" },
       { text: "Have superhuman abilities been engineered through gene therapy as of 2025?", category: "science" },
       { text: "Has the Loch Ness Monster been identified as a plesiosaur through DNA evidence?", category: "science" },
+      
+      // More Creative & Modern Questions
+      { text: "Has any country declared war on an AI system as of 2025?", category: "politics" },
+      { text: "Has a virtual reality relationship been legally recognized as marriage anywhere?", category: "social" },
+      { text: "Has an AI created a scientific theory that humans couldn't verify for over a year?", category: "science" },
+      { text: "Has telepathy been achieved through brain-computer interfaces in clinical trials?", category: "technology" },
+      { text: "Has any major corporation been found guilty of gaslighting an entire country?", category: "ethics" },
+      { text: "Has procrastination been classified as a mental health disorder by any medical authority?", category: "health" },
+      { text: "Has a meme economy generated more GDP than a small country's entire economy?", category: "economy" },
+      { text: "Has any species been observed deliberately teaching humans a new behavior?", category: "science" },
+      { text: "Has nostalgia been measured as a quantifiable force affecting historical accuracy?", category: "philosophy" },
+      { text: "Has any legal system granted rights to an artificial intelligence entity?", category: "law" },
+      { text: "Has human consciousness been successfully paused and resumed without memory loss?", category: "health" },
+      { text: "Has any civilization's internet been discovered through extraterrestrial signal analysis?", category: "science" },
+      { text: "Has empathy been genetically engineered to be stronger in any population?", category: "ethics" },
+      { text: "Has the concept of personal identity changed legally due to digital consciousness transfer?", category: "philosophy" },
+      { text: "Has any country implemented a universal four-day work week without economic decline?", category: "economy" },
     ];
 
     // Randomize and return 4 examples

@@ -170,6 +170,7 @@ export default function Question() {
         <ResultCard 
           question={question as any}
           isGuest={!isAuthenticated}
+          showDetailedView={true}
           onLoginRequired={() => window.location.href = `/api/login?return=${encodeURIComponent(window.location.pathname)}`}
           data-testid={`result-card-${(question as any)?.question?.id || 'unknown'}`}
         />

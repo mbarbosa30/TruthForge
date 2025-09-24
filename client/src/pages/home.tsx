@@ -41,6 +41,7 @@ export default function Home() {
               key={question.id}
               question={question}
               isGuest={false}
+              showDetailedView={false}
               data-testid={`result-card-${question.id}`}
             />
           ))}

@@ -16,6 +16,7 @@ import { formatDistanceToNow } from "date-fns";
 interface ResultCardProps {
   question: any;
   isGuest?: boolean;
+  showDetailedView?: boolean; // New prop to control detailed vs summary view
   onLoginRequired?: () => void;
 }
 
@@ -27,7 +28,7 @@ const LLM_CONFIG = {
   grok: { name: "Grok", color: "bg-secondary", initial: "X" },
 };
 
-export default function ResultCard({ question, isGuest = false, onLoginRequired }: ResultCardProps) {
+export default function ResultCard({ question, isGuest = false, showDetailedView = false, onLoginRequired }: ResultCardProps) {
   const [commentText, setCommentText] = useState("");
   const [isCommentSubmitting, setIsCommentSubmitting] = useState(false);
   const { toast } = useToast();
@@ -36,7 +37,7 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
 
   const { data: questionData } = useQuery({
     queryKey: ['/api/questions', question.id],
-    enabled: !isGuest && !question.llm_responses, // Only fetch if we don't already have the data
+    enabled: !isGuest && showDetailedView && !question.llm_responses, // Only fetch for detailed view
     retry: false,
   });
 
@@ -84,21 +85,27 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
         setTimeout(() => {
           window.location.href = "/api/login";
         }, 500);
+        return;
       }
+      toast({
+        title: "Error",
+        description: "Failed to submit vote. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
   const commentMutation = useMutation({
-    mutationFn: async (content: string) => {
-      return await apiRequest("POST", `/api/questions/${question.id}/comments`, { content });
+    mutationFn: async (text: string) => {
+      return await apiRequest("POST", `/api/questions/${question.id}/comments`, { text });
     },
     onSuccess: () => {
       setCommentText("");
       setIsCommentSubmitting(false);
       queryClient.invalidateQueries({ queryKey: ['/api/questions', question.id] });
       toast({
-        title: "Comment Posted",
-        description: "Your perspective has been shared.",
+        title: "Success",
+        description: "Comment posted successfully!",
       });
     },
     onError: (error: Error) => {
@@ -112,38 +119,41 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
         setTimeout(() => {
           window.location.href = "/api/login";
         }, 500);
+        return;
       }
+      toast({
+        title: "Error",
+        description: "Failed to post comment. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
-  const handleCommentSubmit = () => {
+  // Helper function for category colors  
+  const getCategoryColor = (category: string) => {
+    const colors = {
+      'Technology': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
+      'Science': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
+      'Politics': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300',
+      'History': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300',
+      'Health': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300',
+      'Environment': 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-300',
+      'Economy': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300',
+      'Culture': 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-300',
+      'Philosophy': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300',
+      'Ethics': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-300',
+      'Law': 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300',
+    };
+    return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
+  };
+
+  const handleCommentSubmit = async () => {
     if (!commentText.trim()) return;
     setIsCommentSubmitting(true);
     commentMutation.mutate(commentText.trim());
   };
 
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      science: "bg-blue-100 text-blue-800",
-      environment: "bg-green-100 text-green-800",
-      technology: "bg-purple-100 text-purple-800",
-      politics: "bg-red-100 text-red-800",
-      health: "bg-pink-100 text-pink-800",
-      economy: "bg-yellow-100 text-yellow-800",
-    };
-    return colors[category] || "bg-muted text-muted-foreground";
-  };
-
-  const getUserInitials = (user: any) => {
-    if (user?.firstName && user?.lastName) {
-      return `${user.firstName[0]}${user.lastName[0]}`;
-    }
-    if (user?.email) {
-      return user.email.slice(0, 2).toUpperCase();
-    }
-    return 'U';
-  };
-
+  // Guest view with login wall
   if (isGuest) {
     return (
       <Card className="relative" data-testid={`card-question-${question.id}`}>
@@ -208,9 +218,9 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
     );
   }
 
-  // Use passed-in question data if available (from Question page), otherwise use fetched data
-  const data = question.llm_responses ? question : questionData;
-  if (!data || (!data.question && !data.text)) {
+  // For summary view, use question data directly. For detailed view, use fetched data if available
+  const data = showDetailedView ? (question.llm_responses ? question : questionData) : question;
+  if (!data || (!data.question && !data.text && !data.id)) {
     return (
       <Card data-testid={`card-question-loading-${question.id}`}>
         <CardContent className="p-6">
@@ -241,259 +251,269 @@ export default function ResultCard({ question, isGuest = false, onLoginRequired 
           </div>
         </div>
 
-        {/* Final Answer Summary */}
-        {data.llm_responses && data.llm_responses.length > 0 && (
-          <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg border border-primary/20">
-            <h3 className="text-lg font-bold text-foreground mb-2" data-testid="text-final-answer-title">
-              Final Answer
-            </h3>
-            {(() => {
-              const yesCount = data.llm_responses.filter((r: any) => r.response === 'yes').length;
-              const totalCount = data.llm_responses.length;
-              const consensus = Math.round((yesCount / totalCount) * 100);
-              const isYes = consensus >= 50;
-              
-              const avgConfidence = data.llm_responses.reduce((sum: number, r: any) => {
-                const confMap = { 'high': 85, 'medium': 65, 'low': 35 };
-                return sum + (confMap[r.confidence as keyof typeof confMap] || 50);
-              }, 0) / totalCount;
-              
-              const confidenceLevel = avgConfidence >= 75 ? 'High' : avgConfidence >= 55 ? 'Medium' : 'Low';
-              
-              return (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                      isYes ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900'
-                    }`}>
-                      <span className={`text-2xl font-bold ${
-                        isYes ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
-                      }`}>
-                        {isYes ? '✓' : '✗'}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-xl font-bold text-foreground" data-testid="text-final-answer">
-                        {isYes ? 'Yes' : 'No'}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {yesCount}/{totalCount} LLMs agree
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className={`text-lg font-semibold ${
-                      confidenceLevel === 'High' ? 'text-green-600' :
-                      confidenceLevel === 'Medium' ? 'text-yellow-600' : 'text-red-600'
-                    }`} data-testid="text-confidence-level">
-                      {confidenceLevel} Confidence
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {Math.round(avgConfidence)}% certainty
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
+        {/* Show summary for home page, detailed content for question details page */}
+        {!showDetailedView && (
+          <div className="mb-4 p-4 bg-muted/30 rounded-lg">
+            <p className="text-sm text-muted-foreground">
+              Click to see the complete AI debate analysis and truth-seeking metrics
+            </p>
           </div>
         )}
 
-        {/* LLM Debate Section */}
-        {data.llm_responses && data.llm_responses.length > 0 && (
-          <div className="mb-6">
-            <h4 className="font-medium text-foreground mb-3" data-testid="text-debate-title">
-              AI Debate Analysis
-            </h4>
-            <div className="space-y-3">
-              {data.llm_responses.map((response: any) => {
-                const config = LLM_CONFIG[response.llmName as keyof typeof LLM_CONFIG];
+        {/* Show detailed content only in detailed view */}
+        {showDetailedView && data.llm_responses && data.llm_responses.length > 0 && (
+          <>
+            {/* Final Answer Summary */}
+            <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg border border-primary/20">
+              <h3 className="text-lg font-bold text-foreground mb-2" data-testid="text-final-answer-title">
+                Final Answer
+              </h3>
+              {(() => {
+                const yesCount = data.llm_responses.filter((r: any) => r.response === 'yes').length;
+                const totalCount = data.llm_responses.length;
+                const consensus = Math.round((yesCount / totalCount) * 100);
+                const isYes = consensus >= 50;
+                
+                const avgConfidence = data.llm_responses.reduce((sum: number, r: any) => {
+                  const confMap = { 'high': 85, 'medium': 65, 'low': 35 };
+                  return sum + (confMap[r.confidence as keyof typeof confMap] || 50);
+                }, 0) / totalCount;
+                
+                const confidenceLevel = avgConfidence >= 75 ? 'High' : avgConfidence >= 55 ? 'Medium' : 'Low';
+                
                 return (
-                  <div key={response.id} className="bg-muted/50 rounded-lg p-3" data-testid={`llm-response-${response.llmName}`}>
-                    <div className="flex items-start space-x-3">
-                      <div className={`w-8 h-8 ${config.color} rounded-full flex items-center justify-center flex-shrink-0`}>
-                        <span className={`text-xs font-bold ${response.llmName === 'grok' ? 'text-secondary-foreground' : 'text-white'}`}>{config.initial}</span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        isYes ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900'
+                      }`}>
+                        <span className={`text-2xl font-bold ${
+                          isYes ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
+                        }`}>
+                          {isYes ? '✓' : '✗'}
+                        </span>
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <span className="font-medium text-sm text-foreground">{config.name}</span>
-                          <Badge 
-                            variant={response.response === 'yes' ? 'default' : 'secondary'}
-                            className="text-xs"
-                          >
-                            {response.response === 'yes' ? 'Yes' : 'No'}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground capitalize">
-                            {response.confidence} Confidence
-                          </span>
+                      <div>
+                        <div className="text-xl font-bold text-foreground" data-testid="text-final-answer">
+                          {isYes ? 'Yes' : 'No'}
                         </div>
-                        <p className="text-sm text-foreground break-words overflow-wrap-anywhere leading-relaxed">
-                          {response.reasoning}
-                        </p>
+                        <div className="text-sm text-muted-foreground">
+                          {yesCount}/{totalCount} LLMs agree
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-lg font-semibold ${
+                        confidenceLevel === 'High' ? 'text-green-600' :
+                        confidenceLevel === 'Medium' ? 'text-yellow-600' : 'text-red-600'
+                      }`} data-testid="text-confidence-level">
+                        {confidenceLevel} Confidence
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {Math.round(avgConfidence)}% certainty
                       </div>
                     </div>
                   </div>
                 );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Metrics Dashboard */}
-        {data.metrics && (
-          <div className="mb-6">
-            <h4 className="font-medium text-foreground mb-3" data-testid="text-metrics-title">
-              Truth-Seeking Metrics
-            </h4>
-            <MetricsDisplay metrics={data.metrics} />
-          </div>
-        )}
-
-        {/* Community Engagement */}
-        <div className="mb-6 pt-6 border-t border-border">
-          <h4 className="font-medium text-foreground mb-3" data-testid="text-community-title">
-            Community Insights
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            {/* Relevance Voting */}
-            <div className="bg-muted/30 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-foreground">Relevance</span>
-                <span className="text-sm text-green-600 font-semibold">
-                  {data.relevance_stats ? 
-                    Math.round((data.relevance_stats.yesCount / (data.relevance_stats.yesCount + data.relevance_stats.noCount)) * 100) || 0
-                    : 0}% Yes
-                </span>
-              </div>
-              <div className="flex space-x-2">
-                <Button
-                  size="sm"
-                  variant={data.user_votes?.relevanceVote === true ? "default" : "outline"}
-                  className="flex-1"
-                  onClick={() => relevanceVoteMutation.mutate(true)}
-                  disabled={relevanceVoteMutation.isPending}
-                  data-testid="button-vote-relevant"
-                >
-                  <ThumbsUp className="mr-1 h-3 w-3" />
-                  Relevant
-                </Button>
-                <Button
-                  size="sm"
-                  variant={data.user_votes?.relevanceVote === false ? "default" : "outline"}
-                  className="flex-1"
-                  onClick={() => relevanceVoteMutation.mutate(false)}
-                  disabled={relevanceVoteMutation.isPending}
-                  data-testid="button-vote-not-relevant"
-                >
-                  <ThumbsDown className="mr-1 h-3 w-3" />
-                  Not Relevant
-                </Button>
-              </div>
+              })()}
             </div>
 
-            {/* Answer Voting */}
-            <div className="bg-muted/30 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-foreground">Community Answer</span>
-                <span className="text-sm text-green-600 font-semibold">
-                  {data.answer_stats ? 
-                    Math.round((data.answer_stats.yesCount / (data.answer_stats.yesCount + data.answer_stats.noCount)) * 100) || 0
-                    : 0}% Yes
-                </span>
-              </div>
-              <div className="flex space-x-2">
-                <Button
-                  size="sm"
-                  variant={data.user_votes?.answerVote === true ? "default" : "outline"}
-                  className="flex-1"
-                  onClick={() => answerVoteMutation.mutate(true)}
-                  disabled={answerVoteMutation.isPending}
-                  data-testid="button-vote-yes"
-                >
-                  <Check className="mr-1 h-3 w-3" />
-                  Yes
-                </Button>
-                <Button
-                  size="sm"
-                  variant={data.user_votes?.answerVote === false ? "default" : "outline"}
-                  className="flex-1"
-                  onClick={() => answerVoteMutation.mutate(false)}
-                  disabled={answerVoteMutation.isPending}
-                  data-testid="button-vote-no"
-                >
-                  <X className="mr-1 h-3 w-3" />
-                  No
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Comments Section */}
-          <div className="space-y-4">
-            {isAuthenticated && (
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Your Perspective
-                </label>
-                <Textarea
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Share your thoughts on this question..."
-                  rows={3}
-                  className="resize-none"
-                  data-testid="textarea-comment"
-                />
-                <Button
-                  onClick={handleCommentSubmit}
-                  disabled={!commentText.trim() || isCommentSubmitting}
-                  className="mt-2"
-                  size="sm"
-                  data-testid="button-post-comment"
-                >
-                  {isCommentSubmitting ? "Posting..." : "Post Comment"}
-                </Button>
-              </div>
-            )}
-
-            {/* Existing Comments */}
-            {data.comments && data.comments.length > 0 && (
+            {/* LLM Debate Section */}
+            <div className="mb-6">
+              <h4 className="font-medium text-foreground mb-3" data-testid="text-debate-title">
+                AI Debate Analysis
+              </h4>
               <div className="space-y-3">
-                <Separator />
-                {data.comments.map((comment: any) => (
-                  <div key={comment.id} className="bg-muted/30 rounded-lg p-4" data-testid={`comment-${comment.id}`}>
-                    <div className="flex items-start space-x-3">
-                      <div className="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0">
-                        <span className="text-white text-xs font-bold">
-                          {getUserInitials(comment.user)}
-                        </span>
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <span className="font-medium text-sm text-foreground">
-                            {comment.user.firstName || comment.user.email || 'Anonymous'}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {comment.createdAt ? (() => { try { const date = new Date(comment.createdAt); return isNaN(date.getTime()) ? 'Just now' : formatDistanceToNow(date, { addSuffix: true }); } catch { return 'Just now'; } })() : 'Just now'}
-                          </span>
+                {data.llm_responses.map((response: any) => {
+                  const config = LLM_CONFIG[response.llmName as keyof typeof LLM_CONFIG];
+                  return (
+                    <div key={response.id} className="bg-muted/50 rounded-lg p-3" data-testid={`llm-response-${response.llmName}`}>
+                      <div className="flex items-start space-x-3">
+                        <div className={`w-8 h-8 ${config.color} rounded-full flex items-center justify-center flex-shrink-0`}>
+                          <span className={`text-xs font-bold ${response.llmName === 'grok' ? 'text-secondary-foreground' : 'text-white'}`}>{config.initial}</span>
                         </div>
-                        <p className="text-sm text-foreground">{comment.content}</p>
-                        <div className="flex items-center space-x-3 mt-2">
-                          <button className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center">
-                            <Heart className="mr-1 h-3 w-3" />
-                            {comment.likesCount || 0}
-                          </button>
-                          <button className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center">
-                            <Reply className="mr-1 h-3 w-3" />
-                            Reply
-                          </button>
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2 mb-1">
+                            <span className="font-medium text-sm text-foreground">{config.name}</span>
+                            <Badge 
+                              variant={response.response === 'yes' ? 'default' : 'secondary'}
+                              className="text-xs"
+                            >
+                              {response.response === 'yes' ? 'Yes' : 'No'}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground capitalize">
+                              {response.confidence} Confidence
+                            </span>
+                          </div>
+                          <p className="text-sm text-foreground break-words overflow-wrap-anywhere leading-relaxed">
+                            {response.reasoning}
+                          </p>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Metrics Dashboard */}
+            {data.metrics && (
+              <div className="mb-6">
+                <h4 className="font-medium text-foreground mb-3" data-testid="text-metrics-title">
+                  Truth-Seeking Metrics
+                </h4>
+                <MetricsDisplay metrics={data.metrics} />
               </div>
             )}
-          </div>
-        </div>
+
+            {/* Community Engagement */}
+            <div className="mb-6 pt-6 border-t border-border">
+              <h4 className="font-medium text-foreground mb-3" data-testid="text-community-title">
+                Community Insights
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                {/* Relevance Voting */}
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-foreground">Relevance</span>
+                    <span className="text-sm text-green-600 font-semibold">
+                      {data.relevance_stats ? 
+                        Math.round((data.relevance_stats.yesCount / (data.relevance_stats.yesCount + data.relevance_stats.noCount)) * 100) || 0
+                        : 0}% relevant
+                    </span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant={data.userVotes?.relevanceVote === true ? "default" : "outline"}
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => relevanceVoteMutation.mutate(true)}
+                      disabled={relevanceVoteMutation.isPending}
+                      data-testid="button-relevance-yes"
+                    >
+                      <ThumbsUp className="w-3 h-3 mr-1" />
+                      Relevant
+                    </Button>
+                    <Button
+                      variant={data.userVotes?.relevanceVote === false ? "default" : "outline"}
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => relevanceVoteMutation.mutate(false)}
+                      disabled={relevanceVoteMutation.isPending}
+                      data-testid="button-relevance-no"
+                    >
+                      <ThumbsDown className="w-3 h-3 mr-1" />
+                      Not Relevant
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Answer Voting */}
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-foreground">Your Answer</span>
+                    <span className="text-sm text-blue-600 font-semibold">
+                      {data.answer_stats ? 
+                        Math.round((data.answer_stats.yesCount / (data.answer_stats.yesCount + data.answer_stats.noCount)) * 100) || 0
+                        : 0}% say yes
+                    </span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant={data.userVotes?.answerVote === true ? "default" : "outline"}
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => answerVoteMutation.mutate(true)}
+                      disabled={answerVoteMutation.isPending}
+                      data-testid="button-answer-yes"
+                    >
+                      <Check className="w-3 h-3 mr-1" />
+                      Yes
+                    </Button>
+                    <Button
+                      variant={data.userVotes?.answerVote === false ? "default" : "outline"}
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => answerVoteMutation.mutate(false)}
+                      disabled={answerVoteMutation.isPending}
+                      data-testid="button-answer-no"
+                    >
+                      <X className="w-3 h-3 mr-1" />
+                      No
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Comments Section */}
+            <div className="mb-6">
+              <h4 className="font-medium text-foreground mb-3" data-testid="text-comments-title">
+                Community Discussion ({data.comments?.length || 0})
+              </h4>
+              
+              {/* Comment Form */}
+              {isAuthenticated && (
+                <div className="mb-4 p-3 bg-muted/30 rounded-lg">
+                  <Textarea
+                    placeholder="Share your thoughts on this question..."
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    className="mb-2"
+                    rows={3}
+                    data-testid="textarea-comment"
+                  />
+                  <div className="flex justify-end">
+                    <Button 
+                      onClick={handleCommentSubmit}
+                      disabled={!commentText.trim() || isCommentSubmitting}
+                      size="sm"
+                      data-testid="button-comment-submit"
+                    >
+                      <Reply className="w-3 h-3 mr-1" />
+                      {isCommentSubmitting ? 'Posting...' : 'Post Comment'}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Comments List */}
+              <div className="space-y-3">
+                {data.comments && data.comments.length > 0 ? (
+                  data.comments.map((comment: any) => (
+                    <div key={comment.id} className="bg-muted/20 rounded-lg p-3" data-testid={`comment-${comment.id}`}>
+                      <div className="flex items-start space-x-3">
+                        <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-xs font-bold text-primary-foreground">
+                            {comment.userName?.charAt(0) || 'U'}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2 mb-1">
+                            <span className="font-medium text-sm text-foreground">
+                              {comment.userName || 'Anonymous'}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              {comment.createdAt ? formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true }) : 'Just now'}
+                            </span>
+                          </div>
+                          <p className="text-sm text-foreground break-words">
+                            {comment.text}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4 text-muted-foreground">
+                    <Reply className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">Be the first to share your thoughts!</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );
