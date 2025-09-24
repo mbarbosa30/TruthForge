@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Target, Shield, Users, Zap, Globe, Coins } from "lucide-react";
+import { ArrowLeft, Target, Shield, Users, Zap, Globe, Coins, Lightbulb } from "lucide-react";
 import { useLocation } from "wouter";
 import SEOHead, { SEO_CONFIGS } from "@/components/SEOHead";
 
@@ -214,6 +214,41 @@ export default function About() {
                   No tech jargon needed: It's about making TruthForge more rewarding, secure, and community-owned. 
                   Stay tuned for our launch – early users get airdrops to join the movement!
                 </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Vision Section */}
+          <Card data-testid="card-vision" className="bg-gradient-to-r from-primary/5 to-secondary/5 border-primary/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-primary" />
+                Our Vision: Veritas
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-foreground leading-relaxed">
+                Every question you ask, every vote you cast, and every comment you share isn't just a moment—it's a brick 
+                in the foundation of something revolutionary. We're building <strong>Veritas</strong>, an AI designed not 
+                to chat or entertain, but to illuminate truth with quiet confidence.
+              </p>
+              
+              <p className="text-muted-foreground">
+                Your interactions on TruthForge create a living dataset that fuels the development of this truthful AI. 
+                By 2030, Veritas could be the go-to oracle for a truth-starved world, born from the simple act of asking 
+                "Yes or No?" and listening deeply.
+              </p>
+
+              <div className="flex justify-center pt-4">
+                <Button 
+                  onClick={() => setLocation('/vision')}
+                  variant="outline"
+                  size="lg"
+                  data-testid="button-vision"
+                >
+                  <Lightbulb className="mr-2 h-4 w-4" />
+                  Explore Our Vision
+                </Button>
               </div>
             </CardContent>
           </Card>

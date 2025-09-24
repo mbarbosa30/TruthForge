@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Search, BarChart3, User, LogOut, Info, Menu, HelpCircle, Home } from "lucide-react";
+import { Search, BarChart3, User, LogOut, Info, Menu, HelpCircle, Home, Lightbulb } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 interface HeaderProps {
@@ -21,6 +21,7 @@ interface HeaderProps {
 const navigationItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/about", label: "About", icon: Info },
+  { href: "/vision", label: "Vision", icon: Lightbulb },
   { href: "/benchmarks", label: "Benchmarks", icon: BarChart3 },
   { href: "/faqs", label: "FAQs", icon: HelpCircle },
 ];

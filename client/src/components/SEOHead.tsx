@@ -194,6 +194,12 @@ export const SEO_CONFIGS = {
     keywords: DEFAULT_KEYWORDS + ", about us, mission, truth-seeking platform, disinformation, fact checking"
   },
   
+  VISION: {
+    title: "Empowering Veritas: Our Vision for Truthful AI",
+    description: "Discover how TruthForge data powers Veritas - our revolutionary AI designed to illuminate truth. Learn how every question, vote, and comment builds the future of truthful AI.",
+    keywords: DEFAULT_KEYWORDS + ", veritas, AI vision, truthful AI, future technology, data-driven AI, AI development"
+  },
+  
   FAQS: {
     title: "Frequently Asked Questions",
     description: "Get answers about TruthForge - how to submit questions, understand AI metrics, participate in discussions, and explore our truth-seeking platform.",
