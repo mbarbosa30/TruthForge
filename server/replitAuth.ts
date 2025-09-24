@@ -102,6 +102,11 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
+    // Store return URL in session if provided
+    if (req.query.return && typeof req.query.return === 'string') {
+      (req.session as any).returnTo = req.query.return;
+    }
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
@@ -109,8 +114,11 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/callback", (req, res, next) => {
+    const returnTo = (req.session as any).returnTo || "/";
+    delete (req.session as any).returnTo; // Clear the return URL after using it
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/",
+      successRedirect: returnTo,
       failureRedirect: "/api/login",
     })(req, res, next);
   });
