@@ -35,18 +35,6 @@ export default function Home() {
           data-testid="question-submission"
         />
 
-        <section className="space-y-8" data-testid="results-section">
-          {typedQuestions.slice(0, 5).map((question: any) => (
-            <ResultCard 
-              key={question.id}
-              question={question}
-              isGuest={false}
-              showDetailedView={false}
-              data-testid={`result-card-${question.id}`}
-            />
-          ))}
-        </section>
-
         <HistoricalFeed 
           questions={typedQuestions}
           isLoading={isLoading}
