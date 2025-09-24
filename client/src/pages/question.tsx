@@ -26,10 +26,22 @@ export default function Question() {
   // Check if question is already processed to avoid unnecessary SSE connection
   const isQuestionProcessed = question && ((question as any).question?.isProcessed || (question as any).isProcessed);
   
-  // Enable SSE for real-time updates only if question is not yet processed
+  // Check if question was created recently (within last 2 minutes) to enable SSE even if processed
+  const isRecentQuestion = question && (() => {
+    try {
+      const createdAt = new Date((question as any).question?.createdAt || (question as any).createdAt);
+      const now = new Date();
+      const timeDiff = now.getTime() - createdAt.getTime();
+      return timeDiff < 2 * 60 * 1000; // 2 minutes
+    } catch {
+      return false;
+    }
+  })();
+  
+  // Enable SSE for real-time updates if question is not processed OR was created recently
   const { connectionStatus } = useSSE({
     questionId: params?.id || '',
-    enabled: !!params?.id && !isQuestionProcessed,
+    enabled: !!params?.id && (!isQuestionProcessed || !!isRecentQuestion),
     onEvent: (event: any) => {
       // Track processing events for UI feedback
       if (event.type === 'llm_processing') {
